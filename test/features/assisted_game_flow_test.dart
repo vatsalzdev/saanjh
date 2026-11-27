@@ -92,8 +92,7 @@ class _SpySessionRepository implements SessionRepository {
 
   @override
   Future<GameSession?> getLastSession(String patientId) async {
-    final List<GameSession> items =
-        await getSessionsForPatient(patientId);
+    final List<GameSession> items = await getSessionsForPatient(patientId);
     return items.isEmpty ? null : items.last;
   }
 
@@ -186,7 +185,10 @@ void main() {
         expect(find.text(l10n.sessionSummaryTitle), findsOneWidget);
         expect(sessions.saved, hasLength(1));
         expect(sessions.saved.single.gameType.id, game.key);
-        expect(sessions.saved.single.completionStatus, CompletionStatus.completed);
+        expect(
+          sessions.saved.single.completionStatus,
+          CompletionStatus.completed,
+        );
         expect(sessions.saved.single.totalQuestions, 1);
         expect(sessions.saved.single.hintsUsed, 1);
         expect(sessions.saved.single.firstAttemptCorrect, 0);
@@ -208,9 +210,15 @@ void main() {
         expect(find.text(l10n.leaveGameTitle), findsOneWidget);
         await tester.tap(find.text(l10n.finishNowButton));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('patient-caregiver-button')), findsOneWidget);
+        expect(
+          find.byKey(const Key('patient-caregiver-button')),
+          findsOneWidget,
+        );
         expect(sessions.saved, hasLength(2));
-        expect(sessions.saved.last.completionStatus, CompletionStatus.exitedEarly);
+        expect(
+          sessions.saved.last.completionStatus,
+          CompletionStatus.exitedEarly,
+        );
       });
     }
 
@@ -234,10 +242,16 @@ void main() {
         await tester.tap(find.text(l10n.homeButton));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('patient-caregiver-button')), findsOneWidget);
+        expect(
+          find.byKey(const Key('patient-caregiver-button')),
+          findsOneWidget,
+        );
         expect(sessions.saved, hasLength(1));
         expect(sessions.saved.single.gameType.id, game.key);
-        expect(sessions.saved.single.completionStatus, CompletionStatus.exitedEarly);
+        expect(
+          sessions.saved.single.completionStatus,
+          CompletionStatus.exitedEarly,
+        );
         expect(sessions.saved.single.totalQuestions, 0);
       });
     }
@@ -263,6 +277,28 @@ void main() {
 
       expect(find.text(l10n.gameSaveError), findsOneWidget);
       expect(find.text(l10n.sessionSummaryTitle), findsNothing);
+      expect(sessions.saved, isEmpty);
+    });
+
+    testWidgets('a failed save on leaving keeps the person in the game', (
+      WidgetTester tester,
+    ) async {
+      final _SpySessionRepository sessions = _SpySessionRepository()
+        ..failSaves = true;
+      await pumpSaanjhApp(tester, sessionRepositoryOverride: sessions);
+      await _openPatientGame(tester, 'memory_recall');
+      final AppLocalizations l10n = AppLocalizations.of(
+        tester.element(find.byType(Scaffold).first),
+      );
+
+      await tester.tap(find.byKey(const Key('game-leave')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.finishNowButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.gameSaveError), findsOneWidget);
+      expect(find.byKey(const Key('patient-caregiver-button')), findsNothing);
+      expect(find.byKey(const Key('game-leave')), findsOneWidget);
       expect(sessions.saved, isEmpty);
     });
   });
@@ -313,10 +349,7 @@ void main() {
     testWidgets('PIN setup storage failure stays in the dialog', (
       WidgetTester tester,
     ) async {
-      await pumpSaanjhApp(
-        tester,
-        pinServiceOverride: _ThrowingSetPinService(),
-      );
+      await pumpSaanjhApp(tester, pinServiceOverride: _ThrowingSetPinService());
       await tester.ensureVisible(find.byKey(const Key('role-patient')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('role-patient')));

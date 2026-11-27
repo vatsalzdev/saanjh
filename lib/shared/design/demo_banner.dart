@@ -32,17 +32,23 @@ class DemoBanner extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const Icon(
-                Icons.info_outline_rounded,
-                size: 26,
-                color: AppColors.textPrimary,
-              ),
-              const SizedBox(width: AppMetrics.s2),
-              Text(title, style: AppTypography.label),
-            ],
-          ),
+  mainAxisSize: MainAxisSize.min,
+  children: <Widget>[
+    const Icon(
+      Icons.info_outline_rounded,
+      size: 26,
+      color: AppColors.textPrimary,
+    ),
+    const SizedBox(width: AppMetrics.s2),
+    Flexible(
+      child: Text(
+        title,
+        style: AppTypography.label,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  ],
+),
         ),
       );
     }

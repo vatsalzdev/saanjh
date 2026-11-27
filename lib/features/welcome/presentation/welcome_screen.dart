@@ -242,6 +242,7 @@ class _PrivacyConsentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     return BigCard(
+      key: const Key('privacy-consent-card'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

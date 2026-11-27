@@ -1,7 +1,9 @@
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/patient.dart';
-import 'package:dementia_care/shared/widgets/app_card.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Name, age and care team for a patient detail screen.
@@ -12,47 +14,43 @@ class PatientDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final String initial = patient.name.isEmpty
         ? ''
         : patient.name.substring(0, 1).toUpperCase();
-    return AppCard(
+    return BigCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           CircleAvatar(
-            radius: 34,
-            backgroundColor: AppColors.brightLavender,
+            radius: AppMetrics.s8,
+            backgroundColor: AppColors.supportLavender,
             child: Text(
               initial,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: AppColors.deepBerry,
+              style: AppTypography.heading.copyWith(
+                color: AppColors.textPrimary,
               ),
             ),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: AppMetrics.s4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Semantics(
                   header: true,
-                  child: Text(
-                    patient.name,
-                    style: theme.textTheme.headlineSmall,
-                  ),
+                  child: Text(patient.name, style: AppTypography.heading),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppMetrics.s1),
                 Text(
                   context.l10n.patientAge(patient.ageAt(DateTime.now())),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppMetrics.s3),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+                  spacing: AppMetrics.s2,
+                  runSpacing: AppMetrics.s2,
                   children: <Widget>[
                     if (patient.primaryCaregiverName != null)
                       _TeamChip(
@@ -60,7 +58,7 @@ class PatientDetailHeader extends StatelessWidget {
                         label: context.l10n.primaryCaregiverLabel(
                           patient.primaryCaregiverName!,
                         ),
-                        color: AppColors.blushRose,
+                        color: AppColors.primary100,
                       ),
                     if (patient.primaryDoctorName != null)
                       _TeamChip(
@@ -68,7 +66,7 @@ class PatientDetailHeader extends StatelessWidget {
                         label: context.l10n.primaryDoctorLabel(
                           patient.primaryDoctorName!,
                         ),
-                        color: AppColors.sunshineChampagne,
+                        color: AppColors.accent100,
                       ),
                   ],
                 ),
@@ -94,25 +92,24 @@ class _TeamChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppMetrics.s3,
+        vertical: AppMetrics.s2,
+      ),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.outlineVariant),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
       ),
       child: Wrap(
-        spacing: 6,
-        runSpacing: 2,
+        spacing: AppMetrics.s2,
+        runSpacing: AppMetrics.s1,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          Icon(icon, size: 18, color: AppColors.deepBerry),
+          Icon(icon, size: 18, color: AppColors.textPrimary),
           Text(
             label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: AppColors.deepBerry,
-            ),
+            style: AppTypography.label.copyWith(color: AppColors.textPrimary),
           ),
         ],
       ),

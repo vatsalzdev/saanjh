@@ -35,15 +35,20 @@ class PrimaryButton extends StatelessWidget {
           textStyle: AppTypography.button,
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (icon != null) ...<Widget>[
-              Icon(icon, size: 28),
-              const SizedBox(width: AppMetrics.s3),
-            ],
-            Text(label),
-          ],
-        ),
+  mainAxisSize: MainAxisSize.min,
+  children: <Widget>[
+    if (icon != null) ...<Widget>[
+      Icon(icon, size: 28),
+      const SizedBox(width: AppMetrics.s3),
+    ],
+    Flexible(
+      child: Text(
+        label,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  ],
+),
       ),
     );
   }
@@ -79,15 +84,20 @@ class SecondaryButton extends StatelessWidget {
           textStyle: AppTypography.label,
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (icon != null) ...<Widget>[
-              Icon(icon, size: 26),
-              const SizedBox(width: AppMetrics.s2),
-            ],
-            Text(label),
-          ],
-        ),
+  mainAxisSize: MainAxisSize.min,
+  children: <Widget>[
+    if (icon != null) ...<Widget>[
+      Icon(icon, size: 26),
+      const SizedBox(width: AppMetrics.s2),
+    ],
+    Flexible(
+      child: Text(
+        label,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  ],
+),
       ),
     );
   }

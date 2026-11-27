@@ -148,9 +148,6 @@ class AppDatabase extends _$AppDatabase {
     },
     // Downgrades are not supported by the shipped app; leave data untouched
     // rather than deleting a user's care history.
-    onDowngrade: (Migrator migrator, int from, int to) async {
-      // Intentionally empty.
-    },
   );
 
   /// Inserts the demo content once. Real users start with an empty database in

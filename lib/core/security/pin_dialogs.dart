@@ -1,6 +1,9 @@
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/security/pin_service.dart';
+import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/l10n/generated/app_localizations.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,7 +140,9 @@ class _SetupPinDialogState extends State<_SetupPinDialog> {
           const SizedBox(height: 12),
           Text(
             l10n.pinRecoveryNote,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: AppTypography.label.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 16),
           PinField(
@@ -150,20 +155,20 @@ class _SetupPinDialogState extends State<_SetupPinDialog> {
             const SizedBox(height: 10),
             Text(
               _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              style: AppTypography.label.copyWith(color: AppColors.danger500),
             ),
           ],
         ],
       ),
       actions: <Widget>[
-        TextButton(
+        SecondaryButton(
+          label: l10n.cancelButton,
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancelButton),
         ),
-        FilledButton(
+        PrimaryButton(
           key: const Key('pin-setup-submit'),
+          label: confirming ? l10n.pinSave : l10n.continueButton,
           onPressed: _saving ? null : _submit,
-          child: Text(confirming ? l10n.pinSave : l10n.continueButton),
         ),
       ],
     );
@@ -242,14 +247,14 @@ class _VerifyPinDialogState extends ConsumerState<_VerifyPinDialog> {
         title: Text(l10n.pinResetTitle),
         content: Text(l10n.pinResetBody),
         actions: <Widget>[
-          TextButton(
+          SecondaryButton(
+            label: l10n.cancelButton,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancelButton),
           ),
-          FilledButton(
+          PrimaryButton(
             key: const Key('pin-reset-confirm'),
+            label: l10n.pinResetAction,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.pinResetAction),
           ),
         ],
       ),
@@ -294,26 +299,26 @@ class _VerifyPinDialogState extends ConsumerState<_VerifyPinDialog> {
             const SizedBox(height: 10),
             Text(
               _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              style: AppTypography.label.copyWith(color: AppColors.danger500),
             ),
           ],
           const SizedBox(height: 8),
-          TextButton(
+          SecondaryButton(
             key: const Key('pin-forgot'),
+            label: l10n.pinForgot,
             onPressed: _checking ? null : _resetPin,
-            child: Text(l10n.pinForgot),
           ),
         ],
       ),
       actions: <Widget>[
-        TextButton(
+        SecondaryButton(
+          label: l10n.cancelButton,
           onPressed: _checking ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancelButton),
         ),
-        FilledButton(
+        PrimaryButton(
           key: const Key('pin-verify-submit'),
+          label: l10n.unlockButton,
           onPressed: _checking ? null : _submit,
-          child: Text(l10n.unlockButton),
         ),
       ],
     );
@@ -343,7 +348,11 @@ class PinField extends StatelessWidget {
       enableSuggestions: false,
       autocorrect: false,
       inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(labelText: label, counterText: ''),
+      decoration: InputDecoration(
+        labelText: label,
+        counterText: '',
+        border: const OutlineInputBorder(),
+      ),
       onSubmitted: onSubmitted,
     );
   }

@@ -1,6 +1,8 @@
 import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/core/utils/date_format.dart';
 import 'package:dementia_care/core/utils/number_format.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
@@ -12,7 +14,7 @@ import 'package:dementia_care/features/games/domain/difficulty.dart';
 import 'package:dementia_care/features/games/domain/game_type.dart';
 import 'package:dementia_care/features/patient/application/patient_providers.dart';
 import 'package:dementia_care/shared/charts/activity_charts.dart';
-import 'package:dementia_care/shared/widgets/app_card.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/async_value_view.dart';
 import 'package:dementia_care/shared/widgets/metric_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,17 +35,16 @@ class PatientActivitySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ThemeData theme = Theme.of(context);
     final AsyncValue<List<GameSession>> sessions = ref.watch(
       patientSessionsProvider(patientId),
     );
-    return AppCard(
+    return BigCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             context.l10n.overviewTitle,
-            style: theme.textTheme.titleLarge,
+            style: AppTypography.title,
           ),
           const SizedBox(height: 14),
           AsyncValueView<List<GameSession>>(
@@ -66,12 +67,12 @@ class PatientActivitySection extends ConsumerWidget {
                       MetricTile(
                         label: context.l10n.metricSessionsThisWeek,
                         value: summary.sessionsThisWeek.toString(),
-                        accent: AppColors.blushRose,
+                        accent: AppColors.primary100,
                       ),
                       MetricTile(
                         label: context.l10n.metricResponseAccuracy,
                         value: formatPercent(context, summary.accuracy),
-                        accent: AppColors.brightLavender,
+                        accent: AppColors.supportLavender,
                       ),
                       MetricTile(
                         label: context.l10n.metricAssistanceRate,
@@ -79,7 +80,7 @@ class PatientActivitySection extends ConsumerWidget {
                           context,
                           summary.assistanceRate,
                         ),
-                        accent: AppColors.sunshineChampagne,
+                        accent: AppColors.accent100,
                       ),
                       MetricTile(
                         label: context.l10n.metricCompletionRate,
@@ -87,14 +88,14 @@ class PatientActivitySection extends ConsumerWidget {
                           context,
                           summary.completionRate,
                         ),
-                        accent: AppColors.coralPeach,
+                        accent: AppColors.supportSage,
                       ),
                       MetricTile(
                         label: context.l10n.metricEngagementIndicator,
                         value: context.l10n.engagementOutOf100(
                           summary.engagement.round(),
                         ),
-                        accent: AppColors.royalPlum,
+                        accent: AppColors.primary500,
                       ),
                     ],
                   ),
@@ -102,7 +103,7 @@ class PatientActivitySection extends ConsumerWidget {
                     const SizedBox(height: 14),
                     Text(
                       context.l10n.metricExplanationEngagement,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: AppTypography.label.copyWith(
                         color: AppColors.onSurfaceMuted,
                       ),
                     ),
@@ -110,12 +111,12 @@ class PatientActivitySection extends ConsumerWidget {
                   const SizedBox(height: 26),
                   Text(
                     context.l10n.chartActivityTitle,
-                    style: theme.textTheme.titleMedium,
+                    style: AppTypography.label,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     context.l10n.last14Days,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: AppTypography.label.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
                   ),
@@ -124,12 +125,12 @@ class PatientActivitySection extends ConsumerWidget {
                   const SizedBox(height: 26),
                   Text(
                     context.l10n.chartAccuracyTitle,
-                    style: theme.textTheme.titleMedium,
+                    style: AppTypography.label,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     context.l10n.last14Days,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: AppTypography.label.copyWith(
                       color: AppColors.onSurfaceMuted,
                     ),
                   ),
@@ -153,14 +154,13 @@ class RecentSessionsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ThemeData theme = Theme.of(context);
-    return AppCard(
+    return BigCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             context.l10n.activityTitle,
-            style: theme.textTheme.titleLarge,
+            style: AppTypography.title,
           ),
           const SizedBox(height: 12),
           AsyncValueView<List<GameSession>>(
@@ -170,7 +170,7 @@ class RecentSessionsSection extends ConsumerWidget {
               if (items.isEmpty) {
                 return Text(
                   context.l10n.noRecentSessions,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  style: AppTypography.body.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
                 );
@@ -188,13 +188,13 @@ class RecentSessionsSection extends ConsumerWidget {
                             width: 42,
                             height: 42,
                             decoration: const BoxDecoration(
-                              color: AppColors.brightLavender,
+                              color: AppColors.supportLavender,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.spa_outlined,
                               size: 22,
-                              color: AppColors.deepBerry,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -207,7 +207,7 @@ class RecentSessionsSection extends ConsumerWidget {
                                     context.l10n,
                                     session.gameType,
                                   ),
-                                  style: theme.textTheme.titleSmall,
+                                  style: AppTypography.label,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -215,7 +215,7 @@ class RecentSessionsSection extends ConsumerWidget {
                                     context,
                                     session.startTime,
                                   ),
-                                  style: theme.textTheme.bodySmall?.copyWith(
+                                  style: AppTypography.label.copyWith(
                                     color: AppColors.onSurfaceMuted,
                                   ),
                                 ),
@@ -230,7 +230,7 @@ class RecentSessionsSection extends ConsumerWidget {
                                 session.totalQuestions,
                               ),
                               textAlign: TextAlign.end,
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              style: AppTypography.label.copyWith(
                                 color: AppColors.onSurfaceMuted,
                               ),
                             ),
@@ -308,19 +308,18 @@ class _CareSettingsEditorState extends ConsumerState<CareSettingsEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return AppCard(
+    return BigCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             context.l10n.settingsTitle,
-            style: theme.textTheme.titleLarge,
+            style: AppTypography.title,
           ),
           const SizedBox(height: 4),
           Text(
             context.l10n.caregiverSettingsNote,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: AppTypography.label.copyWith(
               color: AppColors.onSurfaceMuted,
             ),
           ),
@@ -337,7 +336,7 @@ class _CareSettingsEditorState extends ConsumerState<CareSettingsEditor> {
           const SizedBox(height: 6),
           Text(
             context.l10n.observationTimeLabel(_draft.observationSeconds),
-            style: theme.textTheme.titleSmall,
+            style: AppTypography.label,
           ),
           Slider(
             key: const Key('settings-observation'),
@@ -356,34 +355,40 @@ class _CareSettingsEditorState extends ConsumerState<CareSettingsEditor> {
               });
             },
           ),
-          SwitchListTile(
-            key: const Key('settings-still-mode'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.stillModeTitle),
-            subtitle: Text(context.l10n.stillModeDescription),
-            value: _draft.stillMode,
-            onChanged: (bool value) {
-              setState(() {
-                _draft = _draft.copyWith(stillMode: value);
-              });
-            },
+          Material(
+            color: AppColors.bgRaised,
+            child: SwitchListTile(
+              key: const Key('settings-still-mode'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.stillModeTitle),
+              subtitle: Text(context.l10n.stillModeDescription),
+              value: _draft.stillMode,
+              onChanged: (bool value) {
+                setState(() {
+                  _draft = _draft.copyWith(stillMode: value);
+                });
+              },
+            ),
           ),
-          SwitchListTile(
-            key: const Key('settings-music'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.musicTitle),
-            subtitle: Text(context.l10n.musicEnabledDescription),
-            value: _draft.musicEnabled,
-            onChanged: (bool value) {
-              setState(() {
-                _draft = _draft.copyWith(musicEnabled: value);
-              });
-            },
+          Material(
+            color: AppColors.bgRaised,
+            child: SwitchListTile(
+              key: const Key('settings-music'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.musicTitle),
+              subtitle: Text(context.l10n.musicEnabledDescription),
+              value: _draft.musicEnabled,
+              onChanged: (bool value) {
+                setState(() {
+                  _draft = _draft.copyWith(musicEnabled: value);
+                });
+              },
+            ),
           ),
           const SizedBox(height: 14),
           Text(
             context.l10n.familyDisplayModeTitle,
-            style: theme.textTheme.titleSmall,
+            style: AppTypography.label,
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<FamilyDisplayMode>(
@@ -412,12 +417,12 @@ class _CareSettingsEditorState extends ConsumerState<CareSettingsEditor> {
               });
             },
           ),
-          const SizedBox(height: 22),
-          FilledButton.icon(
+          const SizedBox(height: AppMetrics.s6),
+          PrimaryButton(
             key: const Key('settings-save'),
+            label: context.l10n.saveButton,
+            icon: Icons.check_rounded,
             onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.check_rounded),
-            label: Text(context.l10n.saveButton),
           ),
         ],
       ),
@@ -439,18 +444,17 @@ class _GameSettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.brightIvory,
+        color: AppColors.bgBase,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(gameTitle(context.l10n, type), style: theme.textTheme.titleSmall),
+          Text(gameTitle(context.l10n, type), style: AppTypography.label),
           const SizedBox(height: 10),
           DropdownButtonFormField<Difficulty>(
             initialValue: settings.difficulty,
@@ -483,31 +487,49 @@ class _GameSettingsTile extends StatelessWidget {
                 context.l10n.settingsGameQuestions(
                   settings.questionsPerSession,
                 ),
-                style: theme.textTheme.bodySmall,
+                style: AppTypography.label,
               ),
-              IconButton.outlined(
-                onPressed: settings.questionsPerSession <= 3
-                    ? null
-                    : () => onChanged(
-                        settings.copyWith(
-                          questionsPerSession:
-                              settings.questionsPerSession - 1,
-                        ),
-                      ),
-                tooltip: context.l10n.decreaseQuestions,
-                icon: const Icon(Icons.remove_rounded),
+              Semantics(
+                button: true,
+                enabled: settings.questionsPerSession > 3,
+                label: context.l10n.decreaseQuestions,
+                child: SizedBox(
+                  width: AppMetrics.secondaryTarget,
+                  height: AppMetrics.secondaryTarget,
+                  child: IconButton.outlined(
+                    onPressed: settings.questionsPerSession <= 3
+                        ? null
+                        : () => onChanged(
+                            settings.copyWith(
+                              questionsPerSession:
+                                  settings.questionsPerSession - 1,
+                            ),
+                          ),
+                    tooltip: context.l10n.decreaseQuestions,
+                    icon: const Icon(Icons.remove_rounded),
+                  ),
+                ),
               ),
-              IconButton.outlined(
-                onPressed: settings.questionsPerSession >= 12
-                    ? null
-                    : () => onChanged(
-                        settings.copyWith(
-                          questionsPerSession:
-                              settings.questionsPerSession + 1,
-                        ),
-                      ),
-                tooltip: context.l10n.increaseQuestions,
-                icon: const Icon(Icons.add_rounded),
+              Semantics(
+                button: true,
+                enabled: settings.questionsPerSession < 12,
+                label: context.l10n.increaseQuestions,
+                child: SizedBox(
+                  width: AppMetrics.secondaryTarget,
+                  height: AppMetrics.secondaryTarget,
+                  child: IconButton.outlined(
+                    onPressed: settings.questionsPerSession >= 12
+                        ? null
+                        : () => onChanged(
+                            settings.copyWith(
+                              questionsPerSession:
+                                  settings.questionsPerSession + 1,
+                            ),
+                          ),
+                    tooltip: context.l10n.increaseQuestions,
+                    icon: const Icon(Icons.add_rounded),
+                  ),
+                ),
               ),
             ],
           ),

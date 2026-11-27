@@ -11,9 +11,58 @@ import 'app_localizations_en.dart';
 
 /// Callers can lookup localized strings with an instance of AppLocalizations
 /// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale);
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -24,973 +73,1940 @@ abstract class AppLocalizations {
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
+  /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  /// `appTitle`
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saanjh Care'**
   String get appTitle;
 
-  /// `appTagline`
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle activities, shared moments'**
   String get appTagline;
 
-  /// `demoDataLabel`
+  /// No description provided for @demoDataLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data'**
   String get demoDataLabel;
 
-  /// `demoDataBannerTitle`
+  /// No description provided for @demoDataBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data is on'**
   String get demoDataBannerTitle;
 
-  /// `demoDataBannerBody`
+  /// No description provided for @demoDataBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No real patient information is shown. Demo family portraits are illustrations, not real people.'**
   String get demoDataBannerBody;
 
-  /// `privacyNoticeTitle`
+  /// No description provided for @privacyNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
   String get privacyNoticeTitle;
 
-  /// `privacyNoticeBody`
+  /// No description provided for @privacyNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This app keeps information on this device so you can use gentle activities and review activity.\n\nWhat is stored: the patient name you use in the app, game activity, care notes, settings, and family photos you choose to add.\n\nFamily photos: a photo is only saved when the patient or their legal guardian agrees, and the person in the photo agrees. You can remove a photo, remove a family member, or withdraw photo consent at any time.\n\nCaregiver PIN: the PIN protects caregiver and doctor areas on this device. If you forget the PIN, you can reset it on this device. Resetting the PIN does not delete care data or photos.\n\nActivity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.\n\nThis is a demonstration build. Legal requirements such as the India DPDP Act or HIPAA must be reviewed before real-world use.'**
   String get privacyNoticeBody;
 
-  /// `closeButton`
+  /// No description provided for @closeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
   String get closeButton;
 
-  /// `backButton`
+  /// No description provided for @backButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
   String get backButton;
 
-  /// `backToWelcome`
+  /// No description provided for @backToWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to welcome'**
   String get backToWelcome;
 
-  /// `continueButton`
+  /// No description provided for @continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get continueButton;
 
-  /// `versionLabel`
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
   String versionLabel(String version);
 
-  /// `appVersionNumber`
+  /// No description provided for @appVersionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'0.2.0'**
   String get appVersionNumber;
 
-  /// `licensesLabel`
+  /// No description provided for @licensesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences and credits'**
   String get licensesLabel;
 
-  /// `notClinicalDisclaimer`
+  /// No description provided for @notClinicalDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity indicators only. This app does not diagnose or measure memory clinically.'**
   String get notClinicalDisclaimer;
 
-  /// `loadingLabel`
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
   String get loadingLabel;
 
-  /// `errorGeneric`
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
 
-  /// `retryButton`
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
   String get retryButton;
 
-  /// `pageNotFoundTitle`
+  /// No description provided for @pageNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is not here'**
   String get pageNotFoundTitle;
 
-  /// `pageNotFoundBody`
+  /// No description provided for @pageNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let us go back to the welcome screen.'**
   String get pageNotFoundBody;
 
-  /// `chooseRoleTitle`
+  /// No description provided for @chooseRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a role to preview'**
   String get chooseRoleTitle;
 
-  /// `chooseRoleSubtitle`
+  /// No description provided for @chooseRoleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a demo role switcher. In everyday use, a caregiver starts Patient Mode.'**
   String get chooseRoleSubtitle;
 
-  /// `patientRoleTitle`
+  /// No description provided for @patientRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient mode'**
   String get patientRoleTitle;
 
-  /// `patientRoleDescription`
+  /// No description provided for @patientRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A simple, quiet space for playing games.'**
   String get patientRoleDescription;
 
-  /// `caregiverRoleTitle`
+  /// No description provided for @caregiverRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
   String get caregiverRoleTitle;
 
-  /// `caregiverRoleDescription`
+  /// No description provided for @caregiverRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Family, settings and activity at a glance.'**
   String get caregiverRoleDescription;
 
-  /// `doctorRoleTitle`
+  /// No description provided for @doctorRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
   String get doctorRoleTitle;
 
-  /// `doctorRoleDescription`
+  /// No description provided for @doctorRoleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned patients and activity summaries.'**
   String get doctorRoleDescription;
 
-  /// `openPrivacyNotice`
+  /// No description provided for @openPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy notice'**
   String get openPrivacyNotice;
 
-  /// `roleCardSemantics`
+  /// No description provided for @roleCardSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {role}'**
   String roleCardSemantics(String role);
 
-  /// `greetingMorning`
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
   String get greetingMorning;
 
-  /// `greetingAfternoon`
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
   String get greetingAfternoon;
 
-  /// `greetingEvening`
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
   String get greetingEvening;
 
-  /// `patientGreeting`
+  /// No description provided for @patientGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
   String patientGreeting(String name);
 
-  /// `patientEncouragingMessage`
+  /// No description provided for @patientEncouragingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It is lovely to see you. Take your time and enjoy yourself.'**
   String get patientEncouragingMessage;
 
-  /// `patientBeginTitle`
+  /// No description provided for @patientBeginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A place to begin'**
   String get patientBeginTitle;
 
-  /// `patientMoreActivitiesTitle`
+  /// No description provided for @patientMoreActivitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More gentle activities'**
   String get patientMoreActivitiesTitle;
 
-  /// `patientMoreActivitiesSubtitle`
+  /// No description provided for @patientMoreActivitiesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose something else whenever you like.'**
   String get patientMoreActivitiesSubtitle;
 
-  /// `openButton`
+  /// No description provided for @openButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
   String get openButton;
 
-  /// `startPlaying`
+  /// No description provided for @startPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Start playing'**
   String get startPlaying;
 
-  /// `homeButton`
+  /// No description provided for @homeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
   String get homeButton;
 
-  /// `musicTitle`
+  /// No description provided for @musicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
   String get musicTitle;
 
-  /// `caregiverTitle`
+  /// No description provided for @caregiverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
   String get caregiverTitle;
 
-  /// `caregiverPatientsTitle`
+  /// No description provided for @caregiverPatientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your patients'**
   String get caregiverPatientsTitle;
 
-  /// `caregiverPatientCount`
+  /// No description provided for @caregiverPatientCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 patient} other{{count} patients}}'**
   String caregiverPatientCount(int count);
 
-  /// `patientAge`
+  /// No description provided for @patientAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age {age}'**
   String patientAge(int age);
 
-  /// `familyMemberCount`
+  /// No description provided for @familyMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 family member} other{{count} family members}}'**
   String familyMemberCount(int count);
 
-  /// `lastActivityLabel`
+  /// No description provided for @lastActivityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last activity: {date}'**
   String lastActivityLabel(String date);
 
-  /// `noActivityYet`
+  /// No description provided for @noActivityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet'**
   String get noActivityYet;
 
-  /// `syncStatusTitle`
+  /// No description provided for @syncStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
   String get syncStatusTitle;
 
-  /// `syncStatusSample`
+  /// No description provided for @syncStatusSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data — stored on this device only'**
   String get syncStatusSample;
 
-  /// `caregiverPreviewNote`
+  /// No description provided for @caregiverPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only patients assigned to this caregiver are shown.'**
   String get caregiverPreviewNote;
 
-  /// `doctorTitle`
+  /// No description provided for @doctorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
   String get doctorTitle;
 
-  /// `doctorPatientsTitle`
+  /// No description provided for @doctorPatientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned patients'**
   String get doctorPatientsTitle;
 
-  /// `assignedPatientCount`
+  /// No description provided for @assignedPatientCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 assigned patient} other{{count} assigned patients}}'**
   String assignedPatientCount(int count);
 
-  /// `doctorPreviewNote`
+  /// No description provided for @doctorPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only patients assigned to this doctor are shown. Activity indicators are not clinical assessments.'**
   String get doctorPreviewNote;
 
-  /// `gameMemoryRecallTitle`
+  /// No description provided for @gameMemoryRecallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember and Recall'**
   String get gameMemoryRecallTitle;
 
-  /// `gameMemoryRecallDescription`
+  /// No description provided for @gameMemoryRecallDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at a few things, then answer a gentle question.'**
   String get gameMemoryRecallDescription;
 
-  /// `gameWhoIsThisTitle`
+  /// No description provided for @gameWhoIsThisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who Is This?'**
   String get gameWhoIsThisTitle;
 
-  /// `gameWhoIsThisDescription`
+  /// No description provided for @gameWhoIsThisDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'See a familiar face and choose who it is.'**
   String get gameWhoIsThisDescription;
 
-  /// `gameWhatsMissingTitle`
+  /// No description provided for @gameWhatsMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s Missing?'**
   String get gameWhatsMissingTitle;
 
-  /// `gameWhatsMissingDescription`
+  /// No description provided for @gameWhatsMissingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice which familiar thing has gone.'**
   String get gameWhatsMissingDescription;
 
-  /// `gameWhereDoesItBelongTitle`
+  /// No description provided for @gameWhereDoesItBelongTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where Does It Belong?'**
   String get gameWhereDoesItBelongTitle;
 
-  /// `gameWhereDoesItBelongDescription`
+  /// No description provided for @gameWhereDoesItBelongDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide each thing to its cosy home.'**
   String get gameWhereDoesItBelongDescription;
 
-  /// `gameMemoryRecallShort`
+  /// No description provided for @gameMemoryRecallShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember'**
   String get gameMemoryRecallShort;
 
-  /// `gameWhoIsThisShort`
+  /// No description provided for @gameWhoIsThisShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this?'**
   String get gameWhoIsThisShort;
 
-  /// `gameWhatsMissingShort`
+  /// No description provided for @gameWhatsMissingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s missing?'**
   String get gameWhatsMissingShort;
 
-  /// `gameWhereDoesItBelongShort`
+  /// No description provided for @gameWhereDoesItBelongShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Where does it belong?'**
   String get gameWhereDoesItBelongShort;
 
-  /// `difficultyEasy`
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
   String get difficultyEasy;
 
-  /// `difficultyMedium`
+  /// No description provided for @difficultyMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
   String get difficultyMedium;
 
-  /// `difficultyAdvanced`
+  /// No description provided for @difficultyAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
   String get difficultyAdvanced;
 
-  /// `observationTimeLabel`
+  /// No description provided for @observationTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Observation time: {seconds} seconds'**
   String observationTimeLabel(int seconds);
 
-  /// `stillModeTitle`
+  /// No description provided for @stillModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still mode'**
   String get stillModeTitle;
 
-  /// `stillModeDescription`
+  /// No description provided for @stillModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the sorting game still, with no falling motion.'**
   String get stillModeDescription;
 
-  /// `takeYourTime`
+  /// No description provided for @takeYourTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time.'**
   String get takeYourTime;
 
-  /// `relationshipMother`
+  /// No description provided for @relationshipMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
   String get relationshipMother;
 
-  /// `relationshipFather`
+  /// No description provided for @relationshipFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
   String get relationshipFather;
 
-  /// `relationshipSon`
+  /// No description provided for @relationshipSon.
+  ///
+  /// In en, this message translates to:
+  /// **'Son'**
   String get relationshipSon;
 
-  /// `relationshipDaughter`
+  /// No description provided for @relationshipDaughter.
+  ///
+  /// In en, this message translates to:
+  /// **'Daughter'**
   String get relationshipDaughter;
 
-  /// `relationshipSpouse`
+  /// No description provided for @relationshipSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouse'**
   String get relationshipSpouse;
 
-  /// `relationshipSibling`
+  /// No description provided for @relationshipSibling.
+  ///
+  /// In en, this message translates to:
+  /// **'Sibling'**
   String get relationshipSibling;
 
-  /// `relationshipGrandchild`
+  /// No description provided for @relationshipGrandchild.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandchild'**
   String get relationshipGrandchild;
 
-  /// `relationshipFriend`
+  /// No description provided for @relationshipFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
   String get relationshipFriend;
 
-  /// `relationshipOther`
+  /// No description provided for @relationshipOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
   String get relationshipOther;
 
-  /// `categoryKitchen`
+  /// No description provided for @categoryKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen'**
   String get categoryKitchen;
 
-  /// `categoryBathroom`
+  /// No description provided for @categoryBathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathroom'**
   String get categoryBathroom;
 
-  /// `categoryBedroom`
+  /// No description provided for @categoryBedroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bedroom'**
   String get categoryBedroom;
 
-  /// `categoryLivingRoom`
+  /// No description provided for @categoryLivingRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Living room'**
   String get categoryLivingRoom;
 
-  /// `categoryClothing`
+  /// No description provided for @categoryClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing'**
   String get categoryClothing;
 
-  /// `categoryFruit`
+  /// No description provided for @categoryFruit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit'**
   String get categoryFruit;
 
-  /// `categoryVegetable`
+  /// No description provided for @categoryVegetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetable'**
   String get categoryVegetable;
 
-  /// `categoryAnimal`
+  /// No description provided for @categoryAnimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal'**
   String get categoryAnimal;
 
-  /// `categoryGarden`
+  /// No description provided for @categoryGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden and outdoors'**
   String get categoryGarden;
 
-  /// `metricResponseAccuracy`
+  /// No description provided for @metricResponseAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Response accuracy'**
   String get metricResponseAccuracy;
 
-  /// `metricAssistanceRate`
+  /// No description provided for @metricAssistanceRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistance rate'**
   String get metricAssistanceRate;
 
-  /// `metricCompletionRate`
+  /// No description provided for @metricCompletionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion rate'**
   String get metricCompletionRate;
 
-  /// `metricEngagementIndicator`
+  /// No description provided for @metricEngagementIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Engagement indicator'**
   String get metricEngagementIndicator;
 
-  /// `metricExplanationEngagement`
+  /// No description provided for @metricExplanationEngagement.
+  ///
+  /// In en, this message translates to:
+  /// **'A 0–100 indicator built from sessions in the last 7 days and completion rate. It reflects game activity only.'**
   String get metricExplanationEngagement;
 
-  /// `noDataYet`
+  /// No description provided for @noDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity data yet'**
   String get noDataYet;
 
-  /// `completionCompleted`
+  /// No description provided for @completionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
   String get completionCompleted;
 
-  /// `completionExitedEarly`
+  /// No description provided for @completionExitedEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Took a break'**
   String get completionExitedEarly;
 
-  /// `completionAbandoned`
+  /// No description provided for @completionAbandoned.
+  ///
+  /// In en, this message translates to:
+  /// **'Left without finishing'**
   String get completionAbandoned;
 
-  /// `alertNoActivityTitle`
+  /// No description provided for @alertNoActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent game activity'**
   String get alertNoActivityTitle;
 
-  /// `alertReducedActivityTitle`
+  /// No description provided for @alertReducedActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Less activity than usual'**
   String get alertReducedActivityTitle;
 
-  /// `alertIncreasedAssistanceTitle`
+  /// No description provided for @alertIncreasedAssistanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More help than usual'**
   String get alertIncreasedAssistanceTitle;
 
-  /// `alertStateNew`
+  /// No description provided for @alertStateNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
   String get alertStateNew;
 
-  /// `alertStateAcknowledged`
+  /// No description provided for @alertStateAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged'**
   String get alertStateAcknowledged;
 
-  /// `alertStateReviewed`
+  /// No description provided for @alertStateReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
   String get alertStateReviewed;
 
-  /// `roleCaregiver`
+  /// No description provided for @roleCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
   String get roleCaregiver;
 
-  /// `roleDoctor`
+  /// No description provided for @roleDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
   String get roleDoctor;
 
-  /// `addFamilyMember`
+  /// No description provided for @addFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a family member'**
   String get addFamilyMember;
 
-  /// `familyDisplayModeTitle`
+  /// No description provided for @familyDisplayModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should we ask?'**
   String get familyDisplayModeTitle;
 
-  /// `familyDisplayModeRelationship`
+  /// No description provided for @familyDisplayModeRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask with relationship'**
   String get familyDisplayModeRelationship;
 
-  /// `familyDisplayModeName`
+  /// No description provided for @familyDisplayModeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask with name'**
   String get familyDisplayModeName;
 
-  /// `activeFamilyMember`
+  /// No description provided for @activeFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in games'**
   String get activeFamilyMember;
 
-  /// `hiddenFamilyMember`
+  /// No description provided for @hiddenFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from games'**
   String get hiddenFamilyMember;
 
-  /// `photoConsentRecorded`
+  /// No description provided for @photoConsentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent recorded on {date} by {name}'**
   String photoConsentRecorded(String date, String name);
 
-  /// `pinIncorrect`
+  /// No description provided for @pinIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN did not match. Please try again.'**
   String get pinIncorrect;
 
-  /// `pinIncorrectRemaining`
+  /// No description provided for @pinIncorrectRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN did not match. {count, plural, =1{1 attempt left.} other{{count} attempts left.}}'**
   String pinIncorrectRemaining(int count);
 
-  /// `pinLocked`
+  /// No description provided for @pinLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts. Please wait a few minutes and try again.'**
   String get pinLocked;
 
-  /// `pinStorageError`
+  /// No description provided for @pinStorageError.
+  ///
+  /// In en, this message translates to:
+  /// **'The caregiver PIN could not be saved. Please try again.'**
   String get pinStorageError;
 
-  /// `pinCheckError`
+  /// No description provided for @pinCheckError.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN cannot be checked right now. Please try again.'**
   String get pinCheckError;
 
-  /// `pinSaveError`
+  /// No description provided for @pinSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The caregiver PIN could not be saved. Please try again.'**
   String get pinSaveError;
 
-  /// `pinFourDigits`
+  /// No description provided for @pinFourDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Please use exactly four digits.'**
   String get pinFourDigits;
 
-  /// `pinLabel`
+  /// No description provided for @pinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
   String get pinLabel;
 
-  /// `pinSetTitle`
+  /// No description provided for @pinSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a caregiver PIN'**
   String get pinSetTitle;
 
-  /// `pinSetBody`
+  /// No description provided for @pinSetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose four digits. You will need this PIN to leave Patient Mode or open caregiver and doctor areas.'**
   String get pinSetBody;
 
-  /// `pinConfirmTitle`
+  /// No description provided for @pinConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the same PIN again'**
   String get pinConfirmTitle;
 
-  /// `pinConfirmBody`
+  /// No description provided for @pinConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the same four digits to confirm.'**
   String get pinConfirmBody;
 
-  /// `pinSave`
+  /// No description provided for @pinSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PIN'**
   String get pinSave;
 
-  /// `pinEnterTitle`
+  /// No description provided for @pinEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver PIN'**
   String get pinEnterTitle;
 
-  /// `pinEnterBody`
+  /// No description provided for @pinEnterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the caregiver PIN to continue.'**
   String get pinEnterBody;
 
-  /// `pinRecoveryNote`
+  /// No description provided for @pinRecoveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget this PIN, you can reset it on this device. Resetting the PIN clears only the PIN and keeps care data and photos on this device. The old PIN cannot be recovered.'**
   String get pinRecoveryNote;
 
-  /// `pinForgot`
+  /// No description provided for @pinForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo reset PIN'**
   String get pinForgot;
 
-  /// `pinResetTitle`
+  /// No description provided for @pinResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prototype only'**
   String get pinResetTitle;
 
-  /// `pinResetBody`
+  /// No description provided for @pinResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This demo reset clears the PIN on this device so you can choose a new one. A shipped app would require the device passcode or biometrics. Care data, notes and photos stay here.'**
   String get pinResetBody;
 
-  /// `pinResetAction`
+  /// No description provided for @pinResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset demo PIN'**
   String get pinResetAction;
 
-  /// `musicPlay`
+  /// No description provided for @musicPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play music'**
   String get musicPlay;
 
-  /// `musicPause`
+  /// No description provided for @musicPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause music'**
   String get musicPause;
 
-  /// `musicVolume`
+  /// No description provided for @musicVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
   String get musicVolume;
 
-  /// `instructionMemoryRecallObserve`
+  /// No description provided for @instructionMemoryRecallObserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Look carefully and remember these things.'**
   String get instructionMemoryRecallObserve;
 
-  /// `instructionMemoryRecallQuestion`
+  /// No description provided for @instructionMemoryRecallQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one did you see?'**
   String get instructionMemoryRecallQuestion;
 
-  /// `instructionWhoIsThis`
+  /// No description provided for @instructionWhoIsThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this?'**
   String get instructionWhoIsThis;
 
-  /// `instructionWhatsMissing`
+  /// No description provided for @instructionWhatsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'What is missing?'**
   String get instructionWhatsMissing;
 
-  /// `instructionSorting`
+  /// No description provided for @instructionSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Where does this belong?'**
   String get instructionSorting;
 
-  /// `feedbackTryAgain`
+  /// No description provided for @feedbackTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s try again.'**
   String get feedbackTryAgain;
 
-  /// `feedbackCorrect`
+  /// No description provided for @feedbackCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s right. Well done.'**
   String get feedbackCorrect;
 
-  /// `feedbackAssisted`
+  /// No description provided for @feedbackAssisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Here it is. Let’s look together.'**
   String get feedbackAssisted;
 
-  /// `feedbackPause`
+  /// No description provided for @feedbackPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Take all the time you need.'**
   String get feedbackPause;
 
-  /// `gameSaveError`
+  /// No description provided for @gameSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save this session. Please try again.'**
   String get gameSaveError;
 
-  /// `speechUnavailable`
+  /// No description provided for @speechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The spoken instructions are not available right now. The words are still here to read.'**
   String get speechUnavailable;
 
-  /// `hintButton`
+  /// No description provided for @hintButton.
+  ///
+  /// In en, this message translates to:
+  /// **'A little hint'**
   String get hintButton;
 
-  /// `replayInstructions`
+  /// No description provided for @replayInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the instructions again'**
   String get replayInstructions;
 
-  /// `readyButton`
+  /// No description provided for @readyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I’m ready'**
   String get readyButton;
 
-  /// `sessionSummaryTitle`
+  /// No description provided for @sessionSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A lovely session'**
   String get sessionSummaryTitle;
 
-  /// `sessionSummaryBody`
+  /// No description provided for @sessionSummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You did really well today. Thank you for spending this time with us.'**
   String get sessionSummaryBody;
 
-  /// `objectTawa`
+  /// No description provided for @objectTawa.
+  ///
+  /// In en, this message translates to:
+  /// **'Tawa'**
   String get objectTawa;
 
-  /// `objectLota`
+  /// No description provided for @objectLota.
+  ///
+  /// In en, this message translates to:
+  /// **'Lota'**
   String get objectLota;
 
-  /// `objectThali`
+  /// No description provided for @objectThali.
+  ///
+  /// In en, this message translates to:
+  /// **'Thali'**
   String get objectThali;
 
-  /// `objectChaiCup`
+  /// No description provided for @objectChaiCup.
+  ///
+  /// In en, this message translates to:
+  /// **'Chai cup'**
   String get objectChaiCup;
 
-  /// `objectSpoon`
+  /// No description provided for @objectSpoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoon'**
   String get objectSpoon;
 
-  /// `objectPot`
+  /// No description provided for @objectPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot'**
   String get objectPot;
 
-  /// `objectKettle`
+  /// No description provided for @objectKettle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettle'**
   String get objectKettle;
 
-  /// `objectBowl`
+  /// No description provided for @objectBowl.
+  ///
+  /// In en, this message translates to:
+  /// **'Bowl'**
   String get objectBowl;
 
-  /// `objectToothbrush`
+  /// No description provided for @objectToothbrush.
+  ///
+  /// In en, this message translates to:
+  /// **'Toothbrush'**
   String get objectToothbrush;
 
-  /// `objectSoap`
+  /// No description provided for @objectSoap.
+  ///
+  /// In en, this message translates to:
+  /// **'Soap'**
   String get objectSoap;
 
-  /// `objectBathtub`
+  /// No description provided for @objectBathtub.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathtub'**
   String get objectBathtub;
 
-  /// `objectShower`
+  /// No description provided for @objectShower.
+  ///
+  /// In en, this message translates to:
+  /// **'Shower'**
   String get objectShower;
 
-  /// `objectMirror`
+  /// No description provided for @objectMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
   String get objectMirror;
 
-  /// `objectComb`
+  /// No description provided for @objectComb.
+  ///
+  /// In en, this message translates to:
+  /// **'Comb'**
   String get objectComb;
 
-  /// `objectBed`
+  /// No description provided for @objectBed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed'**
   String get objectBed;
 
-  /// `objectLamp`
+  /// No description provided for @objectLamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamp'**
   String get objectLamp;
 
-  /// `objectAlarmClock`
+  /// No description provided for @objectAlarmClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm clock'**
   String get objectAlarmClock;
 
-  /// `objectWindow`
+  /// No description provided for @objectWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
   String get objectWindow;
 
-  /// `objectDoor`
+  /// No description provided for @objectDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Door'**
   String get objectDoor;
 
-  /// `objectTelevision`
+  /// No description provided for @objectTelevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Television'**
   String get objectTelevision;
 
-  /// `objectChair`
+  /// No description provided for @objectChair.
+  ///
+  /// In en, this message translates to:
+  /// **'Chair'**
   String get objectChair;
 
-  /// `objectBook`
+  /// No description provided for @objectBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
   String get objectBook;
 
-  /// `objectTelephone`
+  /// No description provided for @objectTelephone.
+  ///
+  /// In en, this message translates to:
+  /// **'Telephone'**
   String get objectTelephone;
 
-  /// `objectShirt`
+  /// No description provided for @objectShirt.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirt'**
   String get objectShirt;
 
-  /// `objectSaree`
+  /// No description provided for @objectSaree.
+  ///
+  /// In en, this message translates to:
+  /// **'Saree'**
   String get objectSaree;
 
-  /// `objectKurta`
+  /// No description provided for @objectKurta.
+  ///
+  /// In en, this message translates to:
+  /// **'Kurta'**
   String get objectKurta;
 
-  /// `objectShoe`
+  /// No description provided for @objectShoe.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoe'**
   String get objectShoe;
 
-  /// `objectSandal`
+  /// No description provided for @objectSandal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sandal'**
   String get objectSandal;
 
-  /// `objectScarf`
+  /// No description provided for @objectScarf.
+  ///
+  /// In en, this message translates to:
+  /// **'Scarf'**
   String get objectScarf;
 
-  /// `objectHandbag`
+  /// No description provided for @objectHandbag.
+  ///
+  /// In en, this message translates to:
+  /// **'Handbag'**
   String get objectHandbag;
 
-  /// `objectApple`
+  /// No description provided for @objectApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
   String get objectApple;
 
-  /// `objectBanana`
+  /// No description provided for @objectBanana.
+  ///
+  /// In en, this message translates to:
+  /// **'Banana'**
   String get objectBanana;
 
-  /// `objectMango`
+  /// No description provided for @objectMango.
+  ///
+  /// In en, this message translates to:
+  /// **'Mango'**
   String get objectMango;
 
-  /// `objectOrange`
+  /// No description provided for @objectOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
   String get objectOrange;
 
-  /// `objectGrapes`
+  /// No description provided for @objectGrapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Grapes'**
   String get objectGrapes;
 
-  /// `objectWatermelon`
+  /// No description provided for @objectWatermelon.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermelon'**
   String get objectWatermelon;
 
-  /// `objectTomato`
+  /// No description provided for @objectTomato.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomato'**
   String get objectTomato;
 
-  /// `objectBrinjal`
+  /// No description provided for @objectBrinjal.
+  ///
+  /// In en, this message translates to:
+  /// **'Brinjal'**
   String get objectBrinjal;
 
-  /// `objectCarrot`
+  /// No description provided for @objectCarrot.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrot'**
   String get objectCarrot;
 
-  /// `objectCorn`
+  /// No description provided for @objectCorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Corn'**
   String get objectCorn;
 
-  /// `objectPotato`
+  /// No description provided for @objectPotato.
+  ///
+  /// In en, this message translates to:
+  /// **'Potato'**
   String get objectPotato;
 
-  /// `objectCat`
+  /// No description provided for @objectCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat'**
   String get objectCat;
 
-  /// `objectDog`
+  /// No description provided for @objectDog.
+  ///
+  /// In en, this message translates to:
+  /// **'Dog'**
   String get objectDog;
 
-  /// `objectCow`
+  /// No description provided for @objectCow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cow'**
   String get objectCow;
 
-  /// `objectElephant`
+  /// No description provided for @objectElephant.
+  ///
+  /// In en, this message translates to:
+  /// **'Elephant'**
   String get objectElephant;
 
-  /// `objectParrot`
+  /// No description provided for @objectParrot.
+  ///
+  /// In en, this message translates to:
+  /// **'Parrot'**
   String get objectParrot;
 
-  /// `objectFish`
+  /// No description provided for @objectFish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish'**
   String get objectFish;
 
-  /// `objectFlower`
+  /// No description provided for @objectFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
   String get objectFlower;
 
-  /// `objectTree`
+  /// No description provided for @objectTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree'**
   String get objectTree;
 
-  /// `objectDiya`
+  /// No description provided for @objectDiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Diya'**
   String get objectDiya;
 
-  /// `objectHandFan`
+  /// No description provided for @objectHandFan.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand fan'**
   String get objectHandFan;
 
-  /// `objectUmbrella`
+  /// No description provided for @objectUmbrella.
+  ///
+  /// In en, this message translates to:
+  /// **'Umbrella'**
   String get objectUmbrella;
 
-  /// `objectBicycle`
+  /// No description provided for @objectBicycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle'**
   String get objectBicycle;
 
-  /// `questionProgress`
+  /// No description provided for @questionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
   String questionProgress(int current, int total);
 
-  /// `nextButton`
+  /// No description provided for @nextButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
   String get nextButton;
 
-  /// `finishButton`
+  /// No description provided for @finishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
   String get finishButton;
 
-  /// `finishNowButton`
+  /// No description provided for @finishNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish for now'**
   String get finishNowButton;
 
-  /// `keepPlayingButton`
+  /// No description provided for @keepPlayingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing'**
   String get keepPlayingButton;
 
-  /// `leaveGameTitle`
+  /// No description provided for @leaveGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish for now?'**
   String get leaveGameTitle;
 
-  /// `leaveGameBody`
+  /// No description provided for @leaveGameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can come back to this game whenever you like.'**
   String get leaveGameBody;
 
-  /// `gameUnavailableTitle`
+  /// No description provided for @gameUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This game needs a family photo'**
   String get gameUnavailableTitle;
 
-  /// `gameUnavailableBody`
+  /// No description provided for @gameUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your caregiver to add a consented family photo.'**
   String get gameUnavailableBody;
 
-  /// `gameNoQuestionsTitle`
+  /// No description provided for @gameNoQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is not ready'**
   String get gameNoQuestionsTitle;
 
-  /// `gameNoQuestionsBody`
+  /// No description provided for @gameNoQuestionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your caregiver to check the game settings.'**
   String get gameNoQuestionsBody;
 
-  /// `musicTrackMorning`
+  /// No description provided for @musicTrackMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning raag'**
   String get musicTrackMorning;
 
-  /// `musicTrackEvening`
+  /// No description provided for @musicTrackEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening calm'**
   String get musicTrackEvening;
 
-  /// `musicTrackGarden`
+  /// No description provided for @musicTrackGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden breeze'**
   String get musicTrackGarden;
 
-  /// `musicNowPlaying`
+  /// No description provided for @musicNowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing: {track}'**
   String musicNowPlaying(String track);
 
-  /// `musicChooseTrack`
+  /// No description provided for @musicChooseTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose music'**
   String get musicChooseTrack;
 
-  /// `musicStartError`
+  /// No description provided for @musicStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Music could not start. The games still work.'**
   String get musicStartError;
 
-  /// `musicControlError`
+  /// No description provided for @musicControlError.
+  ///
+  /// In en, this message translates to:
+  /// **'Music could not change right now. The games still work.'**
   String get musicControlError;
 
-  /// `caregiverAreaButton`
+  /// No description provided for @caregiverAreaButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
   String get caregiverAreaButton;
 
-  /// `pinSetupTitle`
+  /// No description provided for @pinSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a caregiver PIN'**
   String get pinSetupTitle;
 
-  /// `pinMismatch`
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two PINs did not match.'**
   String get pinMismatch;
 
-  /// `pinChangeButton`
+  /// No description provided for @pinChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change caregiver PIN'**
   String get pinChangeButton;
 
-  /// `pinVerifyTitle`
+  /// No description provided for @pinVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver PIN'**
   String get pinVerifyTitle;
 
-  /// `unlockButton`
+  /// No description provided for @unlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
   String get unlockButton;
 
-  /// `caregiverPatientNotFound`
+  /// No description provided for @caregiverPatientNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This patient is not available.'**
   String get caregiverPatientNotFound;
 
-  /// `overviewTitle`
+  /// No description provided for @overviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
   String get overviewTitle;
 
-  /// `activityTitle`
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
   String get activityTitle;
 
-  /// `settingsTitle`
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game settings'**
   String get settingsTitle;
 
-  /// `saveButton`
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
   String get saveButton;
 
-  /// `settingsSaved`
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
   String get settingsSaved;
 
-  /// `settingsSaveError`
+  /// No description provided for @settingsSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The settings could not be saved. Please try again.'**
   String get settingsSaveError;
 
-  /// `familySectionTitle`
+  /// No description provided for @familySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
   String get familySectionTitle;
 
-  /// `observationsTitle`
+  /// No description provided for @observationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Care notes'**
   String get observationsTitle;
 
-  /// `addObservation`
+  /// No description provided for @addObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
   String get addObservation;
 
-  /// `observationHint`
+  /// No description provided for @observationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short note for the care team'**
   String get observationHint;
 
-  /// `saveObservation`
+  /// No description provided for @saveObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
   String get saveObservation;
 
-  /// `noObservations`
+  /// No description provided for @noObservations.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
   String get noObservations;
 
-  /// `alertsTitle`
+  /// No description provided for @alertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
   String get alertsTitle;
 
-  /// `alertsNone`
+  /// No description provided for @alertsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts'**
   String get alertsNone;
 
-  /// `acknowledgeButton`
+  /// No description provided for @acknowledgeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge'**
   String get acknowledgeButton;
 
-  /// `reviewButton`
+  /// No description provided for @reviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark reviewed'**
   String get reviewButton;
 
-  /// `alertActivityNote`
+  /// No description provided for @alertActivityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on game activity only.'**
   String get alertActivityNote;
 
-  /// `familyEditTitle`
+  /// No description provided for @familyEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member'**
   String get familyEditTitle;
 
-  /// `familyNameLabel`
+  /// No description provided for @familyNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
   String get familyNameLabel;
 
-  /// `familyRelationshipLabel`
+  /// No description provided for @familyRelationshipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
   String get familyRelationshipLabel;
 
-  /// `familyPhotoLabel`
+  /// No description provided for @familyPhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
   String get familyPhotoLabel;
 
-  /// `addPhotoButton`
+  /// No description provided for @addPhotoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
   String get addPhotoButton;
 
-  /// `changePhotoButton`
+  /// No description provided for @changePhotoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
   String get changePhotoButton;
 
-  /// `removePhotoButton`
+  /// No description provided for @removePhotoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
   String get removePhotoButton;
 
-  /// `saveFamilyMember`
+  /// No description provided for @saveFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Save family member'**
   String get saveFamilyMember;
 
-  /// `deleteFamilyMember`
+  /// No description provided for @deleteFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete family member'**
   String get deleteFamilyMember;
 
-  /// `deleteFamilyMemberTitle`
+  /// No description provided for @deleteFamilyMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this family member?'**
   String get deleteFamilyMemberTitle;
 
-  /// `deleteFamilyMemberBody`
+  /// No description provided for @deleteFamilyMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their photo and details will be removed from this device.'**
   String get deleteFamilyMemberBody;
 
-  /// `deleteButton`
+  /// No description provided for @deleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get deleteButton;
 
-  /// `cancelButton`
+  /// No description provided for @cancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get cancelButton;
 
-  /// `familyNameRequired`
+  /// No description provided for @familyNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
   String get familyNameRequired;
 
-  /// `consentPatientCheckbox`
+  /// No description provided for @consentPatientCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'The patient or their legal guardian agrees to this photo being used.'**
   String get consentPatientCheckbox;
 
-  /// `consentPicturedCheckbox`
+  /// No description provided for @consentPicturedCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'The person in the photo agrees to it being used.'**
   String get consentPicturedCheckbox;
 
-  /// `consentRequired`
+  /// No description provided for @consentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Both consent confirmations are needed to use a photo.'**
   String get consentRequired;
 
-  /// `photoOptionalNote`
+  /// No description provided for @photoOptionalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo is optional. Consent is required before a photo can be shown in games.'**
   String get photoOptionalNote;
 
-  /// `familySaved`
+  /// No description provided for @familySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member saved.'**
   String get familySaved;
 
-  /// `familyDeleteError`
+  /// No description provided for @familyDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'The family member could not be removed. Please try again.'**
   String get familyDeleteError;
 
-  /// `familyDeleted`
+  /// No description provided for @familyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member deleted.'**
   String get familyDeleted;
 
-  /// `photoSaveError`
+  /// No description provided for @photoSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo could not be saved here. Please try again.'**
   String get photoSaveError;
 
-  /// `familySaveError`
+  /// No description provided for @familySaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The family member could not be saved. Please try again.'**
   String get familySaveError;
 
-  /// `chartActivityTitle`
+  /// No description provided for @chartActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions per day'**
   String get chartActivityTitle;
 
-  /// `chartAccuracyTitle`
+  /// No description provided for @chartAccuracyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Response accuracy by day'**
   String get chartAccuracyTitle;
 
-  /// `last14Days`
+  /// No description provided for @last14Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 14 days'**
   String get last14Days;
 
-  /// `noSessionsInRange`
+  /// No description provided for @noSessionsInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions in this period.'**
   String get noSessionsInRange;
 
-  /// `engagementOutOf100`
+  /// No description provided for @engagementOutOf100.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} out of 100'**
   String engagementOutOf100(int value);
 
-  /// `sessionsThisWeek`
+  /// No description provided for @sessionsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session this week} other{{count} sessions this week}}'**
   String sessionsThisWeek(int count);
 
-  /// `doctorPatientNote`
+  /// No description provided for @doctorPatientNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity review only. Not a clinical assessment.'**
   String get doctorPatientNote;
 
-  /// `settingsGameQuestions`
+  /// No description provided for @settingsGameQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
   String settingsGameQuestions(int count);
 
-  /// `patientModeExitHint`
+  /// No description provided for @patientModeExitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A caregiver PIN is needed to leave this mode.'**
   String get patientModeExitHint;
 
-  /// `correctAnswerLabel`
+  /// No description provided for @correctAnswerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'This one'**
   String get correctAnswerLabel;
 
-  /// `sessionQuestionsValue`
+  /// No description provided for @sessionQuestionsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} of {total} first try'**
   String sessionQuestionsValue(int correct, int total);
 
-  /// `caregiverLockedNote`
+  /// No description provided for @caregiverLockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a caregiver can open the caregiver area.'**
   String get caregiverLockedNote;
 
-  /// `observationSaved`
+  /// No description provided for @observationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved.'**
   String get observationSaved;
 
-  /// `observationSaveError`
+  /// No description provided for @observationSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The note could not be saved. Please try again.'**
   String get observationSaveError;
 
-  /// `alertAcknowledged`
+  /// No description provided for @alertAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert acknowledged.'**
   String get alertAcknowledged;
 
-  /// `alertReviewed`
+  /// No description provided for @alertReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert marked reviewed.'**
   String get alertReviewed;
 
-  /// `familyEmpty`
+  /// No description provided for @familyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No family members have been added yet.'**
   String get familyEmpty;
 
-  /// `editFamilyMember`
+  /// No description provided for @editFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit family member'**
   String get editFamilyMember;
 
-  /// `musicOffNote`
+  /// No description provided for @musicOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Music has been turned off in game settings.'**
   String get musicOffNote;
 
-  /// `chartSessionsSummary`
+  /// No description provided for @chartSessionsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session in the last 14 days} other{{count} sessions in the last 14 days}}'**
   String chartSessionsSummary(int count);
 
-  /// `noRecentSessions`
+  /// No description provided for @noRecentSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet.'**
   String get noRecentSessions;
 
-  /// `backToPatients`
+  /// No description provided for @backToPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to patients'**
   String get backToPatients;
 
-  /// `caregiverSettingsNote`
+  /// No description provided for @caregiverSettingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply the next time a game starts.'**
   String get caregiverSettingsNote;
 
-  /// `doctorChartsNote`
+  /// No description provided for @doctorChartsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These charts describe game activity only.'**
   String get doctorChartsNote;
 
-  /// `primaryCaregiverLabel`
+  /// No description provided for @primaryCaregiverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver: {name}'**
   String primaryCaregiverLabel(String name);
 
-  /// `primaryDoctorLabel`
+  /// No description provided for @primaryDoctorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor: {name}'**
   String primaryDoctorLabel(String name);
 
-  /// `musicEnabledDescription`
+  /// No description provided for @musicEnabledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play gentle music during activities.'**
   String get musicEnabledDescription;
 
-  /// `metricSessionsThisWeek`
+  /// No description provided for @metricSessionsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions this week'**
   String get metricSessionsThisWeek;
 
-  /// `decreaseQuestions`
+  /// No description provided for @decreaseQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer question'**
   String get decreaseQuestions;
 
-  /// `increaseQuestions`
+  /// No description provided for @increaseQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'One more question'**
   String get increaseQuestions;
 
-  /// `familyNameWithRelationship`
+  /// No description provided for @familyNameWithRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {relationship}'**
   String familyNameWithRelationship(String name, String relationship);
 
-  /// `observationMeta`
+  /// No description provided for @observationMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{author} · {role} · {date}'**
   String observationMeta(String author, String role, String date);
 
-  /// `alertMeta`
+  /// No description provided for @alertMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{state} · {date}'**
   String alertMeta(String state, String date);
 
-  /// `privacyConsentTitle`
+  /// No description provided for @privacyConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data use'**
   String get privacyConsentTitle;
 
-  /// `privacyConsentBody`
+  /// No description provided for @privacyConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Before using Saanjh Care, please read and agree to how information is used on this device.'**
   String get privacyConsentBody;
 
-  /// `privacyConsentPointLocal`
+  /// No description provided for @privacyConsentPointLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Information stays on this device in this demo build. There is no cloud account or cloud sync.'**
   String get privacyConsentPointLocal;
 
-  /// `privacyConsentPointPhotos`
+  /// No description provided for @privacyConsentPointPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Family photos are optional. A photo is saved only when required consent is recorded.'**
   String get privacyConsentPointPhotos;
 
-  /// `privacyConsentPointControl`
+  /// No description provided for @privacyConsentPointControl.
+  ///
+  /// In en, this message translates to:
+  /// **'You can review this notice, remove photos, or reset the caregiver PIN on this device.'**
   String get privacyConsentPointControl;
 
-  /// `privacyConsentAcknowledge`
+  /// No description provided for @privacyConsentAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand and agree'**
   String get privacyConsentAcknowledge;
 
-  /// `privacyConsentReview`
+  /// No description provided for @privacyConsentReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review privacy and consent'**
   String get privacyConsentReview;
 
-  /// `consentWithdrawButton`
+  /// No description provided for @consentWithdrawButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw photo consent'**
   String get consentWithdrawButton;
 
-  /// `consentWithdrawTitle`
+  /// No description provided for @consentWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw photo consent?'**
   String get consentWithdrawTitle;
 
-  /// `consentWithdrawBody`
+  /// No description provided for @consentWithdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo will be removed from this device and will no longer appear in games. The family member details can stay.'**
   String get consentWithdrawBody;
 
-  /// `consentWithdrawConfirm`
+  /// No description provided for @consentWithdrawConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw and remove photo'**
   String get consentWithdrawConfirm;
 
-  /// `backupPrivacyNote`
+  /// No description provided for @backupPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data and photos stay in app storage on this device. Android backup for this demo app is disabled to avoid copying private care data outside the app.'**
   String get backupPrivacyNote;
-
 }
 
 class _AppLocalizationsDelegate
@@ -998,8 +2014,9 @@ class _AppLocalizationsDelegate
   const _AppLocalizationsDelegate();
 
   @override
-  Future<AppLocalizations> load(Locale locale) async =>
-      lookupAppLocalizations(locale);
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
 
   @override
   bool isSupported(Locale locale) =>
@@ -1010,11 +2027,16 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
   }
+
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale".',
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
   );
 }

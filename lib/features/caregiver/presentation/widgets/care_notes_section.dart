@@ -2,13 +2,15 @@ import 'package:dementia_care/core/auth/active_actor.dart';
 import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/core/utils/date_format.dart';
 import 'package:dementia_care/data/models/observation.dart';
 import 'package:dementia_care/data/models/user_role.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:dementia_care/features/patient/application/patient_providers.dart';
-import 'package:dementia_care/shared/widgets/app_card.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/async_value_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,40 +85,45 @@ class _CareNotesSectionState extends ConsumerState<CareNotesSection> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return AppCard(
+    return BigCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            context.l10n.observationsTitle,
-            style: theme.textTheme.titleLarge,
+          Semantics(
+            header: true,
+            child: Text(
+              context.l10n.observationsTitle,
+              style: AppTypography.title,
+            ),
           ),
-          const SizedBox(height: 12),
           if (!widget.readOnly) ...<Widget>[
-          TextField(
-            key: const Key('note-field'),
-            controller: _controller,
-            minLines: 2,
-            maxLines: 4,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              hintText: context.l10n.observationHint,
-              border: const OutlineInputBorder(),
+            const SizedBox(height: AppMetrics.s3),
+            Semantics(
+              label: context.l10n.observationHint,
+              child: TextField(
+                key: const Key('note-field'),
+                controller: _controller,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: context.l10n.observationHint,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              key: const Key('note-save'),
-              onPressed: _saving ? null : _save,
-              icon: const Icon(Icons.note_add_outlined),
-              label: Text(context.l10n.saveObservation),
+            const SizedBox(height: AppMetrics.s3),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PrimaryButton(
+                key: const Key('note-save'),
+                label: context.l10n.saveObservation,
+                icon: Icons.note_add_outlined,
+                onPressed: _saving ? null : _save,
+              ),
             ),
-          ),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: AppMetrics.s6),
           AsyncValueView<List<Observation>>(
             value: ref.watch(patientObservationsProvider(widget.patientId)),
             onRetry: () => ref.invalidate(
@@ -126,8 +133,8 @@ class _CareNotesSectionState extends ConsumerState<CareNotesSection> {
               if (items.isEmpty) {
                 return Text(
                   context.l10n.noObservations,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 );
               }
@@ -135,21 +142,19 @@ class _CareNotesSectionState extends ConsumerState<CareNotesSection> {
                 children: <Widget>[
                   for (final Observation observation in items)
                     Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
+                      margin: const EdgeInsets.only(bottom: AppMetrics.s3),
+                      padding: const EdgeInsets.all(AppMetrics.s4),
                       decoration: BoxDecoration(
-                        color: AppColors.brightIvory,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.outlineVariant),
+                        color: AppColors.bgBase,
+                        borderRadius: BorderRadius.circular(
+                          AppMetrics.inputRadius,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            observation.text,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 6),
+                          Text(observation.text, style: AppTypography.body),
+                          const SizedBox(height: AppMetrics.s1),
                           Text(
                             context.l10n.observationMeta(
                               observation.authorName,
@@ -159,8 +164,8 @@ class _CareNotesSectionState extends ConsumerState<CareNotesSection> {
                               ),
                               formatDate(context, observation.createdAt),
                             ),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.onSurfaceMuted,
+                            style: AppTypography.label.copyWith(
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],

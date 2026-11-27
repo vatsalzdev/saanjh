@@ -2,6 +2,7 @@ import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/l10n/object_names.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
@@ -16,6 +17,7 @@ import 'package:dementia_care/features/games/domain/object_catalog.dart';
 import 'package:dementia_care/features/games/domain/round_feedback.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_chrome.dart';
+import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,9 +142,8 @@ class _MemoryRecallScreenState extends ConsumerState<MemoryRecallScreen> {
       return true;
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.gameSaveError)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.gameSaveError)));
       }
       return false;
     } finally {
@@ -151,7 +152,9 @@ class _MemoryRecallScreenState extends ConsumerState<MemoryRecallScreen> {
   }
 
   Future<void> _goHome() async {
-    await _save(CompletionStatus.exitedEarly);
+    if (!await _save(CompletionStatus.exitedEarly)) {
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -167,7 +170,9 @@ class _MemoryRecallScreenState extends ConsumerState<MemoryRecallScreen> {
       if (!await confirmLeaveGame(context)) {
         return;
       }
-      await _save(CompletionStatus.exitedEarly);
+      if (!await _save(CompletionStatus.exitedEarly)) {
+        return;
+      }
       if (!mounted) {
         return;
       }
@@ -217,37 +222,49 @@ class _MemoryRecallScreenState extends ConsumerState<MemoryRecallScreen> {
           replayGameInstruction(context, ref, instruction),
       showHint: !observing && (round?.showHint ?? false),
       onHint: _hint,
-      child: observing
-          ? ObservationPanel(
-              objects: currentRound.shownObjects,
-              seconds: widget.settings.observationSeconds,
-              onReady: _onReady,
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(
-                  context.l10n.takeYourTime,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                GameChoiceGrid(
-                  children: <Widget>[
-                    for (final GameObject object in currentRound.choices)
-                      _objectChoice(object, feedback),
-                  ],
-                ),
-                if (feedback != null &&
-                    feedback.message != FeedbackMessage.none) ...<Widget>[
-                  const SizedBox(height: 18),
-                  FeedbackPanel(
-                    message: feedback.message,
-                    isLast: _index == _rounds.length - 1,
-                    onNext: _next,
+      child: GameRoundGlow(
+        active: feedback != null && feedback.message != FeedbackMessage.none,
+        color: AppColors.gameMemory,
+        child: observing
+            ? ObservationPanel(
+                objects: currentRound.shownObjects,
+                seconds: widget.settings.observationSeconds,
+                onReady: _onReady,
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    context.l10n.takeYourTime,
+                    style: AppTypography.body.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
+                  const SizedBox(height: 12),
+                  GameChoiceGrid(
+                    children: <Widget>[
+                      for (int i = 0; i < currentRound.choices.length; i++)
+                        GameStagger(
+                          index: i,
+                          child: _objectChoice(
+                            currentRound.choices[i],
+                            feedback,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (feedback != null &&
+                      feedback.message != FeedbackMessage.none) ...<Widget>[
+                    const SizedBox(height: 18),
+                    FeedbackPanel(
+                      message: feedback.message,
+                      isLast: _index == _rounds.length - 1,
+                      onNext: _next,
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+      ),
     );
   }
 
@@ -289,11 +306,7 @@ class GameEmptyPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const SizedBox(height: 36),
-        const Icon(
-          Icons.spa_outlined,
-          size: 56,
-          color: AppColors.royalPlum,
-        ),
+        const Icon(Icons.spa_outlined, size: 56, color: AppColors.royalPlum),
         const SizedBox(height: 16),
         Text(
           title ?? context.l10n.gameNoQuestionsTitle,

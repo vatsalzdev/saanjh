@@ -18,6 +18,7 @@ import 'package:dementia_care/features/games/domain/round_feedback.dart';
 import 'package:dementia_care/features/games/presentation/memory_recall_screen.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_chrome.dart';
+import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,9 +140,8 @@ class _WhereDoesItBelongScreenState
       return true;
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.gameSaveError)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.gameSaveError)));
       }
       return false;
     } finally {
@@ -150,7 +150,9 @@ class _WhereDoesItBelongScreenState
   }
 
   Future<void> _goHome() async {
-    await _save(CompletionStatus.exitedEarly);
+    if (!await _save(CompletionStatus.exitedEarly)) {
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -166,7 +168,9 @@ class _WhereDoesItBelongScreenState
       if (!await confirmLeaveGame(context)) {
         return;
       }
-      await _save(CompletionStatus.exitedEarly);
+      if (!await _save(CompletionStatus.exitedEarly)) {
+        return;
+      }
       if (!mounted) {
         return;
       }
@@ -203,8 +207,8 @@ class _WhereDoesItBelongScreenState
 
     final SortingRound currentRound = _rounds[_index];
     final String instruction = context.l10n.instructionSorting;
-    final bool stillMode = widget.settings.stillMode ||
-        MediaQuery.disableAnimationsOf(context);
+    final bool stillMode =
+        widget.settings.stillMode || MediaQuery.disableAnimationsOf(context);
 
     return GamePageScaffold(
       title: gameTitle(context.l10n, GameType.whereDoesItBelong),
@@ -215,33 +219,44 @@ class _WhereDoesItBelongScreenState
           replayGameInstruction(context, ref, instruction),
       showHint: _round?.showHint ?? false,
       onHint: _hint,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          _FallingObject(
-            key: ValueKey<int>(_index),
-            object: currentRound.object,
-            stillMode: stillMode,
-            duration: gameSettings.difficulty.sortingFallDuration,
-          ),
-          const SizedBox(height: 16),
-          GameChoiceGrid(
-            maxColumns: 2,
-            children: <Widget>[
-              for (final ObjectCategory category in currentRound.baskets)
-                _basket(category, feedback, stillMode),
-            ],
-          ),
-          if (feedback != null &&
-              feedback.message != FeedbackMessage.none) ...<Widget>[
-            const SizedBox(height: 18),
-            FeedbackPanel(
-              message: feedback.message,
-              isLast: _index == _rounds.length - 1,
-              onNext: _next,
+      child: GameRoundGlow(
+        active: feedback != null && feedback.message != FeedbackMessage.none,
+        color: AppColors.gameSorting,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _FallingObject(
+              key: ValueKey<int>(_index),
+              object: currentRound.object,
+              stillMode: stillMode,
+              duration: gameSettings.difficulty.sortingFallDuration,
             ),
+            const SizedBox(height: 16),
+            GameChoiceGrid(
+              maxColumns: 2,
+              children: <Widget>[
+                for (int i = 0; i < currentRound.baskets.length; i++)
+                  GameStagger(
+                    index: i,
+                    child: _basket(
+                      currentRound.baskets[i],
+                      feedback,
+                      stillMode,
+                    ),
+                  ),
+              ],
+            ),
+            if (feedback != null &&
+                feedback.message != FeedbackMessage.none) ...<Widget>[
+              const SizedBox(height: 18),
+              FeedbackPanel(
+                message: feedback.message,
+                isLast: _index == _rounds.length - 1,
+                onNext: _next,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -328,8 +343,10 @@ class _FallingObjectState extends State<_FallingObject>
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final double travel =
-              (constraints.maxHeight - 150).clamp(0, double.infinity);
+          final double travel = (constraints.maxHeight - 150).clamp(
+            0,
+            double.infinity,
+          );
           return AnimatedBuilder(
             animation: _controller,
             builder: (BuildContext context, Widget? child) {
@@ -355,10 +372,7 @@ class _FallingObjectState extends State<_FallingObject>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      localizedObjectName(
-                        context.l10n,
-                        widget.object.nameKey,
-                      ),
+                      localizedObjectName(context.l10n, widget.object.nameKey),
                       style: theme.textTheme.titleSmall,
                     ),
                   ],

@@ -4,6 +4,7 @@ import 'package:dementia_care/core/audio/speech_service.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/l10n/object_names.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/features/games/domain/game_object.dart';
 import 'package:dementia_care/features/games/domain/round_feedback.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
@@ -14,11 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Speakers are a comfort, never a requirement. If the device has no speech
 /// engine, the written instruction stays on screen and the game keeps working.
-void replayGameInstruction(
-  BuildContext context,
-  WidgetRef ref,
-  String text,
-) {
+void replayGameInstruction(BuildContext context, WidgetRef ref, String text) {
   unawaited(_speakInstruction(context, ref, text));
 }
 
@@ -31,9 +28,9 @@ Future<void> _speakInstruction(
     await ref.read(speechServiceProvider).speak(text);
   } on Object {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.speechUnavailable)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.speechUnavailable)));
     }
   }
 }
@@ -63,7 +60,6 @@ class GamePageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -107,17 +103,14 @@ class GamePageScaffold extends StatelessWidget {
                     if (progressLabel != null) ...<Widget>[
                       Text(
                         progressLabel!,
-                        style: theme.textTheme.labelMedium?.copyWith(
+                        style: AppTypography.label.copyWith(
                           color: AppColors.onSurfaceMuted,
                         ),
                       ),
                       const SizedBox(height: 8),
                     ],
                     if (instruction != null) ...<Widget>[
-                      Text(
-                        instruction!,
-                        style: theme.textTheme.headlineSmall,
-                      ),
+                      Text(instruction!, style: AppTypography.title),
                       const SizedBox(height: 18),
                     ],
                     GameEntrance(child: child),
@@ -201,9 +194,7 @@ class FeedbackPanel extends StatelessWidget {
               children: <Widget>[
                 Icon(icon, size: 28, color: AppColors.deepBerry),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(text, style: theme.textTheme.titleSmall),
-                ),
+                Expanded(child: Text(text, style: theme.textTheme.titleSmall)),
               ],
             ),
             if (message == FeedbackMessage.wellDone ||
@@ -212,9 +203,7 @@ class FeedbackPanel extends StatelessWidget {
               FilledButton(
                 key: const Key('game-next'),
                 onPressed: onNext,
-                child: Text(
-                  isLast ? l10n.finishButton : l10n.nextButton,
-                ),
+                child: Text(isLast ? l10n.finishButton : l10n.nextButton),
               ),
             ],
           ],
@@ -274,26 +263,26 @@ class _ObservationPanelState extends State<ObservationPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
           context.l10n.takeYourTime,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.onSurfaceMuted,
-          ),
+          style: AppTypography.body.copyWith(color: AppColors.onSurfaceMuted),
         ),
         const SizedBox(height: 16),
         GameChoiceGrid(
           children: <Widget>[
-            for (final GameObject object in widget.objects)
-              GameChoiceCard(
-                label: localizedObjectNameFor(context, object),
-                imageAssetPath: object.assetPath,
-                onTap: () {},
-                interactive: false,
-                imageSize: 108,
+            for (int i = 0; i < widget.objects.length; i++)
+              GameStagger(
+                index: i,
+                child: GameChoiceCard(
+                  label: localizedObjectNameFor(context, widget.objects[i]),
+                  imageAssetPath: widget.objects[i].assetPath,
+                  onTap: () {},
+                  interactive: false,
+                  imageSize: 108,
+                ),
               ),
           ],
         ),
@@ -403,4 +392,3 @@ class GameCompletionPanel extends StatelessWidget {
     );
   }
 }
-

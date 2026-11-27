@@ -485,9 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinResetBody =>
-      'This demo reset clears the PIN on this device so you can choose a new '
-      'one. A shipped app would require the device passcode or biometrics. Care '
-      'data, notes and photos stay here.';
+      'This demo reset clears the PIN on this device so you can choose a new one. A shipped app would require the device passcode or biometrics. Care data, notes and photos stay here.';
 
   @override
   String get pinResetAction => 'Reset demo PIN';

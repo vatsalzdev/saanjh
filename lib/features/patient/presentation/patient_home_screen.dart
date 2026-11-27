@@ -1,15 +1,18 @@
 import 'package:dementia_care/core/audio/music_player.dart';
 import 'package:dementia_care/core/auth/session_controller.dart';
+import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/security/pin_dialogs.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/features/games/domain/game_type.dart';
 import 'package:dementia_care/features/patient/application/patient_providers.dart';
-import 'package:dementia_care/features/patient/presentation/widgets/game_launch_card.dart';
 import 'package:dementia_care/features/patient/presentation/widgets/patient_music_card.dart';
 import 'package:dementia_care/features/welcome/presentation/privacy_notice_sheet.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/async_value_view.dart';
 import 'package:dementia_care/shared/widgets/demo_data_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,11 +26,25 @@ class PatientHomeScreen extends ConsumerWidget {
   const PatientHomeScreen({super.key});
 
   static const Map<GameType, Color> _gameColors = <GameType, Color>{
-    GameType.memoryRecall: AppColors.blushRose,
-    GameType.whoIsThis: AppColors.brightLavender,
-    GameType.whatsMissing: AppColors.sunshineChampagne,
-    GameType.whereDoesItBelong: AppColors.coralPeach,
+    GameType.memoryRecall: AppColors.gameMemory,
+    GameType.whatsMissing: AppColors.gameMissing,
+    GameType.whereDoesItBelong: AppColors.gameSorting,
+    GameType.whoIsThis: AppColors.gameWho,
   };
+
+  static const Map<GameType, IconData> _gameIcons = <GameType, IconData>{
+    GameType.memoryRecall: Icons.auto_stories_rounded,
+    GameType.whatsMissing: Icons.visibility_rounded,
+    GameType.whereDoesItBelong: Icons.category_rounded,
+    GameType.whoIsThis: Icons.people_alt_rounded,
+  };
+
+  static const List<GameType> _games = <GameType>[
+    GameType.memoryRecall,
+    GameType.whoIsThis,
+    GameType.whatsMissing,
+    GameType.whereDoesItBelong,
+  ];
 
   Future<void> _leavePatientMode(BuildContext context, WidgetRef ref) async {
     final bool unlocked = await ensureCaregiverAccess(context, ref);
@@ -43,85 +60,105 @@ class PatientHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 20,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _OrientationRow(
-                    onCaregiverTap: () => _leavePatientMode(context, ref),
-                  ),
-                  const SizedBox(height: 28),
-                  AsyncValueView<Patient?>(
-                    value: ref.watch(demoPatientProvider),
-                    onRetry: () => ref.invalidate(demoPatientProvider),
-                    builder: (Patient? patient) {
-                      if (patient == null) {
-                        return EmptyStateView(
-                          title: context.l10n.noDataYet,
-                          body: context.l10n.errorGeneric,
-                        );
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          _GreetingSection(patientName: patient.name),
-                          const SizedBox(height: 34),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              context.l10n.patientBeginTitle,
-                              style: Theme.of(context).textTheme.headlineSmall,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          GameLaunchCard(
-                            key: const Key('game-card-memory_recall'),
-                            gameType: GameType.memoryRecall,
-                            accentColor: _gameColors[GameType.memoryRecall]!,
-                            style: GameLaunchStyle.hero,
-                            onTap: () => context.go(
-                              '/patient/game/${GameType.memoryRecall.id}',
-                            ),
-                          ),
-                          const SizedBox(height: 34),
-                          _ActivityShelf(
-                            gameColors: _gameColors,
-                            onGameTap: (GameType type) => context.go(
-                              '/patient/game/${type.id}',
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          AsyncValueView<CareSettings>(
-                            value: ref.watch(
-                              patientSettingsProvider(patient.id),
-                            ),
-                            onRetry: () => ref.invalidate(
-                              patientSettingsProvider(patient.id),
-                            ),
-                            builder: (CareSettings settings) =>
-                                PatientMusicCard(settings: settings),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 28),
-                  const _HomeFooter(),
-                ],
-              ),
+    void onGameTap(GameType type) => context.go('/patient/game/${type.id}');
+
+    return AppScaffold(
+      title: context.l10n.appTitle,
+      actions: <Widget>[
+        Semantics(
+          button: true,
+          label: context.l10n.caregiverAreaButton,
+          child: IconButton(
+            key: const Key('patient-caregiver-button'),
+            onPressed: () => _leavePatientMode(context, ref),
+            icon: const Icon(Icons.lock_outline_rounded),
+            tooltip: context.l10n.caregiverAreaButton,
+          ),
+        ),
+      ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: ColoredBox(
+            color: AppColors.bgBase,
+            child: AsyncValueView<Patient?>(
+              value: ref.watch(demoPatientProvider),
+              onRetry: () => ref.invalidate(demoPatientProvider),
+              builder: (Patient? patient) {
+                if (patient == null) {
+                  return EmptyState(
+                    icon: Icons.spa_outlined,
+                    title: context.l10n.noDataYet,
+                    message: context.l10n.errorGeneric,
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _GreetingCard(patientName: patient.name),
+                    const SizedBox(height: AppMetrics.s6),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        context.l10n.patientBeginTitle,
+                        style: AppTypography.heading,
+                      ),
+                    ),
+                    const SizedBox(height: AppMetrics.s3),
+                    _gameTile(context, _games.first, onGameTap),
+                    const SizedBox(height: AppMetrics.s6),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        context.l10n.patientMoreActivitiesTitle,
+                        style: AppTypography.heading,
+                      ),
+                    ),
+                    const SizedBox(height: AppMetrics.s1),
+                    Text(
+                      context.l10n.patientMoreActivitiesSubtitle,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppMetrics.s4),
+                    for (final GameType type in _games.skip(1)) ...<Widget>[
+                      _gameTile(context, type, onGameTap),
+                      const SizedBox(height: AppMetrics.s3),
+                    ],
+                    AsyncValueView<CareSettings>(
+                      value: ref.watch(patientSettingsProvider(patient.id)),
+                      onRetry: () =>
+                          ref.invalidate(patientSettingsProvider(patient.id)),
+                      builder: (CareSettings settings) =>
+                          PatientMusicCard(settings: settings),
+                    ),
+                    const SizedBox(height: AppMetrics.s6),
+                    const _HomeFooter(),
+                  ],
+                );
+              },
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _gameTile(
+    BuildContext context,
+    GameType gameType,
+    void Function(GameType gameType) onGameTap,
+  ) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppMetrics.primaryTarget),
+      child: GameTile(
+        key: Key('game-card-${gameType.id}'),
+        title: gameTitle(context.l10n, gameType),
+        description: gameDescription(context.l10n, gameType),
+        icon: _gameIcons[gameType]!,
+        color: _gameColors[gameType]!,
+        onTap: () => onGameTap(gameType),
       ),
     );
   }
@@ -138,221 +175,53 @@ String _timeOfDayGreeting(BuildContext context) {
   return context.l10n.greetingEvening;
 }
 
-class _OrientationRow extends StatelessWidget {
-  const _OrientationRow({required this.onCaregiverTap});
-
-  final VoidCallback onCaregiverTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: 12,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ExcludeSemantics(
-                  child: Image.asset(
-                    'assets/images/objects/flower.png',
-                    width: 26,
-                    height: 26,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    _timeOfDayGreeting(context),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: AppColors.onSurfaceMuted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        OutlinedButton.icon(
-          key: const Key('patient-caregiver-button'),
-          onPressed: onCaregiverTap,
-          icon: const Icon(Icons.lock_outline_rounded, size: 22),
-          label: Text(context.l10n.caregiverAreaButton),
-        ),
-      ],
-    );
-  }
-}
-
-class _GreetingSection extends StatelessWidget {
-  const _GreetingSection({required this.patientName});
+class _GreetingCard extends StatelessWidget {
+  const _GreetingCard({required this.patientName});
 
   final String patientName;
 
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final bool wide = constraints.maxWidth >= 700;
-        final Widget words = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(
-                context.l10n.patientGreeting(patientName),
-                style: theme.textTheme.displayLarge,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.patientEncouragingMessage,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: AppColors.onSurfaceMuted,
-              ),
-            ),
-          ],
-        );
-        final Widget artwork = _GreetingArtwork(height: wide ? 176 : 112);
-
-        if (wide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Expanded(child: words),
-              const SizedBox(width: 28),
-              SizedBox(width: 248, child: artwork),
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            words,
-            const SizedBox(height: 20),
-            artwork,
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _GreetingArtwork extends StatelessWidget {
-  const _GreetingArtwork({required this.height});
-
-  final double height;
+  static const List<String> _artwork = <String>[
+    'assets/images/objects/diya.png',
+    'assets/images/objects/flower.png',
+    'assets/images/objects/chai_cup.png',
+  ];
 
   @override
   Widget build(BuildContext context) {
-    const List<String> paths = <String>[
-      'assets/images/objects/diya.png',
-      'assets/images/objects/flower.png',
-      'assets/images/objects/chai_cup.png',
-    ];
-    final double imageSize = height >= 160 ? 96 : 68;
-
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.blushRose,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.outlineVariant),
-      ),
-      child: Center(
-        child: ExcludeSemantics(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
+    return BigCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            _timeOfDayGreeting(context),
+            style: AppTypography.label.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppMetrics.s2),
+          Semantics(
+            header: true,
+            child: Text(
+              context.l10n.patientGreeting(patientName),
+              style: AppTypography.display,
+            ),
+          ),
+          const SizedBox(height: AppMetrics.s2),
+          Text(
+            context.l10n.patientEncouragingMessage,
+            style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppMetrics.s4),
+          ExcludeSemantics(
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                for (final String path in paths) ...<Widget>[
-                  Image.asset(path, width: imageSize, height: imageSize),
-                  if (path != paths.last) SizedBox(width: imageSize * 0.14),
+                for (final String path in _artwork) ...<Widget>[
+                  Image.asset(path, width: 56, height: 56),
+                  const SizedBox(width: AppMetrics.s2),
                 ],
               ],
             ),
           ),
-        ),
+        ],
       ),
-    );
-  }
-}
-
-class _ActivityShelf extends StatelessWidget {
-  const _ActivityShelf({
-    required this.gameColors,
-    required this.onGameTap,
-  });
-
-  final Map<GameType, Color> gameColors;
-  final void Function(GameType gameType) onGameTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    const List<GameType> games = <GameType>[
-      GameType.whoIsThis,
-      GameType.whatsMissing,
-      GameType.whereDoesItBelong,
-    ];
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        const double gap = 16;
-        final bool twoColumns = constraints.maxWidth >= 780;
-        final double cardWidth = twoColumns
-            ? (constraints.maxWidth - gap) / 2
-            : constraints.maxWidth;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(
-                context.l10n.patientMoreActivitiesTitle,
-                style: theme.textTheme.headlineSmall,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.patientMoreActivitiesSubtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.onSurfaceMuted,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: <Widget>[
-                for (int index = 0; index < games.length; index += 1)
-                  SizedBox(
-                    width: twoColumns && index == games.length - 1
-                        ? constraints.maxWidth
-                        : cardWidth,
-                    child: GameLaunchCard(
-                      key: Key('game-card-${games[index].id}'),
-                      gameType: games[index],
-                      accentColor: gameColors[games[index]]!,
-                      onTap: () => onGameTap(games[index]),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
     );
   }
 }
@@ -362,53 +231,47 @@ class _HomeFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.only(top: 20),
-      decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.outlineVariant),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const Divider(height: 1),
+        const SizedBox(height: AppMetrics.s4),
+        Wrap(
+          spacing: AppMetrics.s3,
+          runSpacing: AppMetrics.s2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            const DemoDataBadge(),
+            SecondaryButton(
+              label: context.l10n.openPrivacyNotice,
+              icon: Icons.privacy_tip_outlined,
+              onPressed: () => showPrivacyNotice(context),
+            ),
+          ],
         ),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 12,
-        children: <Widget>[
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              const DemoDataBadge(),
-              TextButton.icon(
-                onPressed: () => showPrivacyNotice(context),
-                icon: const Icon(Icons.privacy_tip_outlined, size: 22),
-                label: Text(context.l10n.openPrivacyNotice),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+        const SizedBox(height: AppMetrics.s3),
+        Semantics(
+          label: context.l10n.patientModeExitHint,
+          child: Row(
             children: <Widget>[
               const Icon(
                 Icons.lock_outline_rounded,
-                size: 20,
-                color: AppColors.onSurfaceMuted,
+                size: 24,
+                color: AppColors.textSecondary,
               ),
-              const SizedBox(width: 8),
-              Flexible(
+              const SizedBox(width: AppMetrics.s2),
+              Expanded(
                 child: Text(
                   context.l10n.patientModeExitHint,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

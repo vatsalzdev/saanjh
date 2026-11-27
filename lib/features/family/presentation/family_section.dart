@@ -5,6 +5,7 @@ import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/media/photo_picker.dart';
 import 'package:dementia_care/core/privacy/photo_file_service.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/core/utils/date_format.dart';
 import 'package:dementia_care/data/models/family_member.dart';
 import 'package:dementia_care/data/models/photo_consent.dart';
@@ -13,7 +14,7 @@ import 'package:dementia_care/data/providers/repository_providers.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:dementia_care/features/family/application/family_providers.dart';
 import 'package:dementia_care/l10n/generated/app_localizations.dart';
-import 'package:dementia_care/shared/widgets/app_card.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
@@ -26,11 +27,10 @@ class FamilySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ThemeData theme = Theme.of(context);
     final AsyncValue<List<FamilyMember>> members = ref.watch(
       familyMembersProvider(patientId),
     );
-    return AppCard(
+    return BigCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -39,15 +39,18 @@ class FamilySection extends ConsumerWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Text(
-                context.l10n.familySectionTitle,
-                style: theme.textTheme.titleLarge,
+              Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.familySectionTitle,
+                  style: AppTypography.title,
+                ),
               ),
-              OutlinedButton.icon(
+              SecondaryButton(
                 key: const Key('family-add'),
+                label: context.l10n.addFamilyMember,
+                icon: Icons.person_add_alt_1_rounded,
                 onPressed: () => _openEditor(context, ref, null),
-                icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: Text(context.l10n.addFamilyMember),
               ),
             ],
           ),
@@ -57,8 +60,8 @@ class FamilySection extends ConsumerWidget {
               if (items.isEmpty) {
                 return Text(
                   context.l10n.familyEmpty,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 );
               }
@@ -79,7 +82,7 @@ class FamilySection extends ConsumerWidget {
             ),
             error: (Object error, StackTrace stackTrace) => Text(
               context.l10n.errorGeneric,
-              style: theme.textTheme.bodyMedium,
+              style: AppTypography.body,
             ),
           ),
         ],
@@ -100,30 +103,26 @@ class FamilySection extends ConsumerWidget {
     if (saved == null || !context.mounted) {
       return;
     }
-    final String? previous = member?.photoStoragePath;
-    final String? next = saved.photoStoragePath;
     try {
       await ref.read(familyRepositoryProvider).upsertFamilyMember(saved);
-      final PhotoFileService files = ref.read(photoFileServiceProvider);
-      if (previous != null && previous != next) {
-        await files.deleteManagedPhoto(previous);
-      }
     } on Object {
-      // If save failed, avoid leaving a newly picked file orphaned.
-      if (next != null && next != previous) {
-        await ref.read(photoFileServiceProvider).deleteManagedPhoto(next);
+      // A save can commit before old-photo cleanup throws; orphan cleanup keeps
+      // the newly saved photo because it is still referenced by the member.
+      try {
+        await ref.read(familyRepositoryProvider).cleanupOrphanedPhotos();
+      } on Object {
+        // Best-effort cleanup; the save error below is what the user needs.
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.familySaveError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.familySaveError)));
       }
       return;
     }
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.familySaved)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.familySaved)));
     }
   }
 
@@ -138,14 +137,14 @@ class FamilySection extends ConsumerWidget {
         title: Text(context.l10n.deleteFamilyMemberTitle),
         content: Text(context.l10n.deleteFamilyMemberBody),
         actions: <Widget>[
-          TextButton(
+          SecondaryButton(
+            label: context.l10n.cancelButton,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(context.l10n.cancelButton),
           ),
-          FilledButton(
+          PrimaryButton(
             key: const Key('family-delete-confirm'),
+            label: context.l10n.deleteButton,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(context.l10n.deleteButton),
           ),
         ],
       ),
@@ -157,19 +156,20 @@ class FamilySection extends ConsumerWidget {
       await ref
           .read(familyRepositoryProvider)
           .deleteFamilyMember(patientId, member.id);
-      await ref.read(photoFileServiceProvider).deleteManagedPhoto(member.photoStoragePath);
+      await ref
+          .read(photoFileServiceProvider)
+          .deleteManagedPhoto(member.photoStoragePath);
     } on Object {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.familyDeleteError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.familyDeleteError)));
       }
       return;
     }
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.familyDeleted)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.familyDeleted)));
     }
   }
 }
@@ -187,7 +187,6 @@ class _MemberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final ImageProvider? image = member.photoStoragePath != null
         ? FileImage(File(member.photoStoragePath!))
         : (member.photoAssetPath != null
@@ -197,32 +196,25 @@ class _MemberRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.brightIvory,
+        color: AppColors.bgBase,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          CircleAvatar(
-            radius: 26,
-            backgroundColor: AppColors.brightLavender,
-            backgroundImage: image,
-            child: image == null
-                ? const Icon(Icons.person_outline_rounded)
-                : null,
-          ),
+          _FamilyAvatar(image: image, radius: 26, iconSize: 24),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(member.name, style: theme.textTheme.titleSmall),
+                Text(member.name, style: AppTypography.label),
                 const SizedBox(height: 2),
                 Text(
                   relationshipName(context.l10n, member.relationship),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -235,8 +227,8 @@ class _MemberRow extends StatelessWidget {
                           ? context.l10n.activeFamilyMember
                           : context.l10n.hiddenFamilyMember,
                       color: member.isActive
-                          ? AppColors.sunshineChampagne
-                          : AppColors.surfaceHigh,
+                          ? AppColors.accent100
+                          : AppColors.bgSunken,
                     ),
                     if (member.consent != null)
                       _Tag(
@@ -244,7 +236,7 @@ class _MemberRow extends StatelessWidget {
                           formatDate(context, member.consent!.recordedAt),
                           member.consent!.recordedByName,
                         ),
-                        color: AppColors.surfaceLow,
+                        color: AppColors.bgSunken,
                       ),
                   ],
                 ),
@@ -253,17 +245,17 @@ class _MemberRow extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 4,
                   children: <Widget>[
-                    TextButton.icon(
+                    SecondaryButton(
                       key: Key('family-edit-${member.id}'),
+                      label: context.l10n.editFamilyMember,
+                      icon: Icons.edit_outlined,
                       onPressed: onEdit,
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(context.l10n.editFamilyMember),
                     ),
-                    TextButton.icon(
+                    SecondaryButton(
                       key: Key('family-delete-${member.id}'),
+                      label: context.l10n.deleteFamilyMember,
+                      icon: Icons.delete_outline_rounded,
                       onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline_rounded),
-                      label: Text(context.l10n.deleteFamilyMember),
                     ),
                   ],
                 ),
@@ -284,7 +276,6 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -294,9 +285,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: AppColors.deepBerry,
-        ),
+        style: AppTypography.label.copyWith(color: AppColors.textPrimary),
       ),
     );
   }
@@ -325,6 +314,7 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
   late bool _picturedConfirmed = widget.member?.consent?.isValid ?? false;
   bool _saving = false;
   String? _error;
+  late final PhotoFileService _photoFiles;
   final Set<String> _pendingCleanupPaths = <String>{};
 
   bool get _hasPhoto => _storagePath != null || _assetPath != null;
@@ -332,14 +322,19 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
   bool get _consentComplete => _patientConfirmed && _picturedConfirmed;
 
   @override
+  void initState() {
+    super.initState();
+    _photoFiles = ref.read(photoFileServiceProvider);
+  }
+
+  @override
   void dispose() {
     if (_pendingCleanupPaths.isNotEmpty) {
-      final PhotoFileService files = ref.read(photoFileServiceProvider);
       final String? savedPath = _storagePath;
       for (final String path in _pendingCleanupPaths) {
         if (path != savedPath) {
           // Best-effort; do not block dispose.
-          files.deleteManagedPhoto(path);
+          _photoFiles.deleteManagedPhoto(path);
         }
       }
     }
@@ -371,9 +366,8 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.photoSaveError)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.photoSaveError)));
       }
     }
   }
@@ -396,14 +390,14 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
         title: Text(l10n.consentWithdrawTitle),
         content: Text(l10n.consentWithdrawBody),
         actions: <Widget>[
-          TextButton(
+          SecondaryButton(
+            label: l10n.cancelButton,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancelButton),
           ),
-          FilledButton(
+          PrimaryButton(
             key: const Key('family-consent-withdraw-confirm'),
+            label: l10n.consentWithdrawConfirm,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.consentWithdrawConfirm),
           ),
         ],
       ),
@@ -468,16 +462,13 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = context.l10n;
     final ImageProvider? image = _storagePath != null
         ? FileImage(File(_storagePath!))
         : (_assetPath != null ? AssetImage(_assetPath!) : null);
     return AlertDialog(
       title: Text(
-        widget.member == null
-            ? l10n.addFamilyMember
-            : l10n.familyEditTitle,
+        widget.member == null ? l10n.addFamilyMember : l10n.familyEditTitle,
       ),
       content: SizedBox(
         width: 460,
@@ -507,9 +498,7 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
                   for (final Relationship relationship in Relationship.values)
                     DropdownMenuItem<Relationship>(
                       value: relationship,
-                      child: Text(
-                        relationshipName(l10n, relationship),
-                      ),
+                      child: Text(relationshipName(l10n, relationship)),
                     ),
                 ],
                 onChanged: (Relationship? value) {
@@ -519,47 +508,38 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
                 },
               ),
               const SizedBox(height: 18),
-              Text(l10n.familyPhotoLabel, style: theme.textTheme.titleSmall),
+              Text(l10n.familyPhotoLabel, style: AppTypography.label),
               const SizedBox(height: 10),
               Row(
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 34,
-                    backgroundColor: AppColors.brightLavender,
-                    backgroundImage: image,
-                    child: image == null
-                        ? const Icon(Icons.person_outline_rounded, size: 32)
-                        : null,
-                  ),
+                  _FamilyAvatar(image: image, radius: 34, iconSize: 32),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 6,
                       children: <Widget>[
-                        OutlinedButton.icon(
+                        SecondaryButton(
                           key: const Key('family-photo-pick'),
+                          label: _hasPhoto
+                              ? l10n.changePhotoButton
+                              : l10n.addPhotoButton,
+                          icon: Icons.add_a_photo_outlined,
                           onPressed: _saving ? null : _pickPhoto,
-                          icon: const Icon(Icons.add_a_photo_outlined),
-                          label: Text(
-                            _hasPhoto
-                                ? l10n.changePhotoButton
-                                : l10n.addPhotoButton,
-                          ),
                         ),
                         if (_hasPhoto)
-                          TextButton.icon(
+                          SecondaryButton(
                             key: const Key('family-photo-remove'),
+                            label: l10n.removePhotoButton,
+                            icon: Icons.hide_image_outlined,
                             onPressed: _saving ? null : _removePhoto,
-                            icon: const Icon(Icons.hide_image_outlined),
-                            label: Text(l10n.removePhotoButton),
                           ),
                         if (_hasPhoto && widget.member?.canShowPhoto == true)
-                          TextButton.icon(
+                          SecondaryButton(
                             key: const Key('family-consent-withdraw'),
+                            label: l10n.consentWithdrawButton,
+                            icon: Icons.privacy_tip_outlined,
                             onPressed: _saving ? null : _withdrawConsent,
-                            icon: const Icon(Icons.privacy_tip_outlined),
-                            label: Text(l10n.consentWithdrawButton),
                           ),
                       ],
                     ),
@@ -570,8 +550,8 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
                 const SizedBox(height: 12),
                 Text(
                   l10n.photoOptionalNote,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.onSurfaceMuted,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 CheckboxListTile(
@@ -605,7 +585,9 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: TextStyle(color: theme.colorScheme.error),
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.danger500,
+                  ),
                 ),
               ],
             ],
@@ -613,16 +595,53 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        SecondaryButton(
+          label: l10n.cancelButton,
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.cancelButton),
         ),
-        FilledButton(
+        PrimaryButton(
           key: const Key('family-save'),
+          label: l10n.saveFamilyMember,
           onPressed: _saving ? null : _save,
-          child: Text(l10n.saveFamilyMember),
         ),
       ],
+    );
+  }
+}
+
+/// A family photo that falls back to a quiet silhouette if its file is gone.
+class _FamilyAvatar extends StatelessWidget {
+  const _FamilyAvatar({
+    required this.image,
+    required this.radius,
+    required this.iconSize,
+  });
+
+  final ImageProvider? image;
+  final double radius;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget fallback = Icon(
+      Icons.person_outline_rounded,
+      size: iconSize,
+      color: AppColors.textPrimary,
+    );
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.supportLavender,
+      child: ClipOval(
+        child: image == null
+            ? fallback
+            : Image(
+                image: image!,
+                fit: BoxFit.cover,
+                width: radius * 2,
+                height: radius * 2,
+                errorBuilder: (_, _, _) => fallback,
+              ),
+      ),
     );
   }
 }

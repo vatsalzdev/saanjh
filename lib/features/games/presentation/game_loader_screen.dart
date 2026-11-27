@@ -1,4 +1,6 @@
+import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/features/games/domain/game_type.dart';
@@ -7,6 +9,7 @@ import 'package:dementia_care/features/games/presentation/whats_missing_screen.d
 import 'package:dementia_care/features/games/presentation/where_does_it_belong_screen.dart';
 import 'package:dementia_care/features/games/presentation/who_is_this_screen.dart';
 import 'package:dementia_care/features/patient/application/patient_providers.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/async_value_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,16 +21,23 @@ class GameLoaderScreen extends ConsumerWidget {
 
   final GameType gameType;
 
+  Widget _shell(BuildContext context, Widget body) {
+    return AppScaffold(
+      title: gameTitle(context.l10n, gameType),
+      showBackButton: true,
+      onBack: () => context.go('/patient'),
+      body: body,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<Patient?> patient = ref.watch(demoPatientProvider);
     return patient.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (Object error, StackTrace stackTrace) => Scaffold(
-        appBar: AppBar(),
-        body: AsyncValueView<Patient?>(
+      loading: () => _shell(context, const _LoadingState()),
+      error: (Object error, StackTrace stackTrace) => _shell(
+        context,
+        AsyncValueView<Patient?>(
           value: patient,
           onRetry: () => ref.invalidate(demoPatientProvider),
           builder: (Patient? _) => const SizedBox.shrink(),
@@ -35,27 +45,28 @@ class GameLoaderScreen extends ConsumerWidget {
       ),
       data: (Patient? value) {
         if (value == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: Center(child: Text(context.l10n.caregiverPatientNotFound)),
+          return _shell(
+            context,
+            Center(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.caregiverPatientNotFound,
+                  style: AppTypography.heading,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
           );
         }
         final AsyncValue<CareSettings> settings = ref.watch(
           patientSettingsProvider(value.id),
         );
         return settings.when(
-          loading: () => const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
-          error: (Object error, StackTrace stackTrace) => Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                onPressed: () => context.go('/patient'),
-                icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: context.l10n.backButton,
-              ),
-            ),
-            body: AsyncValueView<CareSettings>(
+          loading: () => _shell(context, const _LoadingState()),
+          error: (Object error, StackTrace stackTrace) => _shell(
+            context,
+            AsyncValueView<CareSettings>(
               value: settings,
               onRetry: () =>
                   ref.invalidate(patientSettingsProvider(value.id)),
@@ -82,6 +93,22 @@ class GameLoaderScreen extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+class _LoadingState extends StatelessWidget {
+  const _LoadingState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: BigCard(
+        child: Semantics(
+          label: context.l10n.loadingLabel,
+          child: const LoadingView(),
+        ),
+      ),
     );
   }
 }

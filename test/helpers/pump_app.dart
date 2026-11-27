@@ -10,6 +10,8 @@ import 'package:dementia_care/core/media/photo_picker.dart';
 import 'package:dementia_care/core/security/pin_service.dart';
 import 'package:dementia_care/data/auth/authorization_provider.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
+import 'package:dementia_care/data/repositories/alert_repository.dart';
+import 'package:dementia_care/data/repositories/family_repository.dart';
 import 'package:dementia_care/data/repositories/session_repository.dart';
 import 'package:dementia_care/data/sample/sample_alert_repository.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
@@ -37,6 +39,9 @@ Future<void> pumpSaanjhApp(
   MusicService? musicServiceOverride,
   SpeechService? speechServiceOverride,
   PhotoPickerService? photoPickerServiceOverride,
+  PhotoFileService? photoFileServiceOverride,
+  AlertRepository Function(Ref ref)? alertRepositoryBuilder,
+  FamilyRepository Function(Ref ref)? familyRepositoryBuilder,
   AppSession? initialSession,
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
@@ -78,7 +83,7 @@ Future<void> pumpSaanjhApp(
           (Ref ref) => SamplePatientRepository(sample, ref.watch(sampleDataAuthorizerProvider)),
         ),
         familyRepositoryProvider.overrideWith(
-          (Ref ref) => SampleFamilyRepository(sample, ref.watch(sampleDataAuthorizerProvider), const PhotoFileService()),
+          (Ref ref) => familyRepositoryBuilder?.call(ref) ?? SampleFamilyRepository(sample, ref.watch(sampleDataAuthorizerProvider), const PhotoFileService()),
         ),
         sessionRepositoryProvider.overrideWith(
           (Ref ref) => sessionRepositoryOverride ?? SampleSessionRepository(sample, ref.watch(sampleDataAuthorizerProvider)),
@@ -90,7 +95,10 @@ Future<void> pumpSaanjhApp(
           (Ref ref) => SampleObservationRepository(sample, ref.watch(sampleDataAuthorizerProvider)),
         ),
         alertRepositoryProvider.overrideWith(
-          (Ref ref) => SampleAlertRepository(sample, ref.watch(sampleDataAuthorizerProvider)),
+          (Ref ref) => alertRepositoryBuilder?.call(ref) ?? SampleAlertRepository(sample, ref.watch(sampleDataAuthorizerProvider)),
+        ),
+        photoFileServiceProvider.overrideWithValue(
+          photoFileServiceOverride ?? const PhotoFileService(),
         ),
         pinServiceProvider.overrideWithValue(pinService),
         photoPickerServiceProvider.overrideWithValue(

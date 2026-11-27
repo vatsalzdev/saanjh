@@ -1,6 +1,8 @@
 import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/l10n/object_names.dart';
+import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
@@ -16,6 +18,7 @@ import 'package:dementia_care/features/games/domain/round_feedback.dart';
 import 'package:dementia_care/features/games/presentation/memory_recall_screen.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_chrome.dart';
+import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,9 +143,8 @@ class _WhatsMissingScreenState extends ConsumerState<WhatsMissingScreen> {
       return true;
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.gameSaveError)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.gameSaveError)));
       }
       return false;
     } finally {
@@ -151,7 +153,9 @@ class _WhatsMissingScreenState extends ConsumerState<WhatsMissingScreen> {
   }
 
   Future<void> _goHome() async {
-    await _save(CompletionStatus.exitedEarly);
+    if (!await _save(CompletionStatus.exitedEarly)) {
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -167,7 +171,9 @@ class _WhatsMissingScreenState extends ConsumerState<WhatsMissingScreen> {
       if (!await confirmLeaveGame(context)) {
         return;
       }
-      await _save(CompletionStatus.exitedEarly);
+      if (!await _save(CompletionStatus.exitedEarly)) {
+        return;
+      }
       if (!mounted) {
         return;
       }
@@ -217,54 +223,68 @@ class _WhatsMissingScreenState extends ConsumerState<WhatsMissingScreen> {
           replayGameInstruction(context, ref, instruction),
       showHint: !observing && (round?.showHint ?? false),
       onHint: _hint,
-      child: observing
-          ? ObservationPanel(
-              objects: currentRound.shownObjects,
-              seconds: widget.settings.observationSeconds,
-              onReady: _onReady,
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(
-                  context.l10n.takeYourTime,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-                GameChoiceGrid(
-                  children: <Widget>[
-                    for (final GameObject object in currentRound.shownObjects)
-                      if (object.id != currentRound.missing.id)
-                        GameChoiceCard(
-                          label: localizedObjectName(
-                            context.l10n,
-                            object.nameKey,
-                          ),
-                          imageAssetPath: object.assetPath,
-                          onTap: () {},
-                          interactive: false,
-                          imageSize: 84,
-                        ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-                GameChoiceGrid(
-                  children: <Widget>[
-                    for (final GameObject object in currentRound.choices)
-                      _choice(object, feedback),
-                  ],
-                ),
-                if (feedback != null &&
-                    feedback.message != FeedbackMessage.none) ...<Widget>[
-                  const SizedBox(height: 18),
-                  FeedbackPanel(
-                    message: feedback.message,
-                    isLast: _index == _rounds.length - 1,
-                    onNext: _next,
+      child: GameRoundGlow(
+        active: feedback != null && feedback.message != FeedbackMessage.none,
+        color: AppColors.gameMissing,
+        child: observing
+            ? ObservationPanel(
+                objects: currentRound.shownObjects,
+                seconds: widget.settings.observationSeconds,
+                onReady: _onReady,
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    context.l10n.takeYourTime,
+                    style: AppTypography.body.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
+                  const SizedBox(height: 12),
+                  GameChoiceGrid(
+                    children: <Widget>[
+                      for (int i = 0; i < currentRound.shownObjects.length; i++)
+                        if (currentRound.shownObjects[i].id !=
+                            currentRound.missing.id)
+                          GameStagger(
+                            index: i,
+                            child: GameChoiceCard(
+                              label: localizedObjectName(
+                                context.l10n,
+                                currentRound.shownObjects[i].nameKey,
+                              ),
+                              imageAssetPath:
+                                  currentRound.shownObjects[i].assetPath,
+                              onTap: () {},
+                              interactive: false,
+                              imageSize: 84,
+                            ),
+                          ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  GameChoiceGrid(
+                    children: <Widget>[
+                      for (int i = 0; i < currentRound.choices.length; i++)
+                        GameStagger(
+                          index: i,
+                          child: _choice(currentRound.choices[i], feedback),
+                        ),
+                    ],
+                  ),
+                  if (feedback != null &&
+                      feedback.message != FeedbackMessage.none) ...<Widget>[
+                    const SizedBox(height: 18),
+                    FeedbackPanel(
+                      message: feedback.message,
+                      isLast: _index == _rounds.length - 1,
+                      onNext: _next,
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+      ),
     );
   }
 

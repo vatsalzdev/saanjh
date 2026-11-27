@@ -69,7 +69,7 @@ class SessionActivityChart extends StatelessWidget {
                       BarChartRodData(
                         toY: data[index].sessions.toDouble(),
                         width: 12,
-                        color: AppColors.royalPlum,
+                        color: AppColors.primary500,
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ],
@@ -186,7 +186,7 @@ class AccuracyActivityChart extends StatelessWidget {
                 LineChartBarData(
                   spots: spots,
                   isCurved: false,
-                  color: AppColors.royalPlum,
+                  color: AppColors.primary500,
                   barWidth: 3,
                   isStrokeCapRound: true,
                   dotData: FlDotData(
@@ -199,14 +199,21 @@ class AccuracyActivityChart extends StatelessWidget {
                           int index,
                         ) => FlDotCirclePainter(
                           radius: 4,
-                          color: AppColors.royalPlum,
+                          color: AppColors.accent500,
                           strokeWidth: 2,
-                          strokeColor: AppColors.brightIvory,
+                          strokeColor: AppColors.bgBase,
                         ),
                   ),
                   belowBarData: BarAreaData(
                     show: true,
-                    color: AppColors.brightLavender.withValues(alpha: 0.28),
+                    gradient: LinearGradient(
+                      colors: <Color>[
+                        AppColors.supportLavender.withValues(alpha: 0.28),
+                        AppColors.supportSage.withValues(alpha: 0.12),
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
                   ),
                 ),
               ],

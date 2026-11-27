@@ -154,5 +154,10 @@ Screens that need bespoke layout use the design components directly; the old
   still single-round SHA-256.
 - **FLAG_SECURE and session expiry** — `lib/app.dart` has no lifecycle
   observer; `android/app/src/main/AndroidManifest.xml` has no secure flag.
+- **PNG -> WebP conversion** — the 53 PNGs under `assets/images/**` stay as
+  PNG in this prototype so object-catalog paths and widget tests remain stable.
+  A later pass can convert them to `.webp` and update `objectCatalog.assetPath`
+  plus the hard-coded family/artwork paths in one sweep; Flutter bundles WebP
+  natively, so no decoder dependency is needed.
 - **Audio/licence attribution cleanup** is addressed in `ASSETS.md` and
   `LICENSES.md`; no new third-party assets were added.

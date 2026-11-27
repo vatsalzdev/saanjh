@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/family_display_mode.dart';
 import 'package:dementia_care/data/models/family_member.dart';
@@ -19,6 +20,7 @@ import 'package:dementia_care/features/games/domain/round_feedback.dart';
 import 'package:dementia_care/features/games/presentation/memory_recall_screen.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_chrome.dart';
+import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,9 +46,8 @@ class WhoIsThisScreen extends ConsumerWidget {
         settings: settings,
         members: data,
       ),
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (Object error, StackTrace stackTrace) => Scaffold(
         appBar: AppBar(),
         body: GameEmptyPanel(onHome: () => context.go('/patient')),
@@ -171,9 +172,8 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
       return true;
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.gameSaveError)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.gameSaveError)));
       }
       return false;
     } finally {
@@ -182,7 +182,9 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
   }
 
   Future<void> _goHome() async {
-    await _save(CompletionStatus.exitedEarly);
+    if (!await _save(CompletionStatus.exitedEarly)) {
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -198,7 +200,9 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
       if (!await confirmLeaveGame(context)) {
         return;
       }
-      await _save(CompletionStatus.exitedEarly);
+      if (!await _save(CompletionStatus.exitedEarly)) {
+        return;
+      }
       if (!mounted) {
         return;
       }
@@ -245,48 +249,59 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
           replayGameInstruction(context, ref, instruction),
       showHint: _round?.showHint ?? false,
       onHint: _hint,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Center(
-            child: Semantics(
-              image: true,
-              label: context.l10n.familyPhotoLabel,
-              child: _FamilyPhoto(member: currentRound.target, size: 220),
-            ),
-          ),
-          if (_round?.resolved ?? false) ...<Widget>[
-            const SizedBox(height: 12),
-            Text(
-              context.l10n.familyNameWithRelationship(
-                currentRound.target.name,
-                relationshipName(
-                  context.l10n,
-                  currentRound.target.relationship,
-                ),
+      child: GameRoundGlow(
+        active: feedback != null && feedback.message != FeedbackMessage.none,
+        color: AppColors.gameWho,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(
+              child: Semantics(
+                image: true,
+                label: context.l10n.familyPhotoLabel,
+                child: _FamilyPhoto(member: currentRound.target, size: 220),
               ),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ],
-          const SizedBox(height: 24),
-          GameChoiceGrid(
-            maxColumns: 2,
-            children: <Widget>[
-              for (final FamilyOption option in currentRound.choices)
-                _familyChoice(option, feedback, currentRound),
+            if (_round?.resolved ?? false) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                context.l10n.familyNameWithRelationship(
+                  currentRound.target.name,
+                  relationshipName(
+                    context.l10n,
+                    currentRound.target.relationship,
+                  ),
+                ),
+                textAlign: TextAlign.center,
+                style: AppTypography.body,
+              ),
             ],
-          ),
-          if (feedback != null &&
-              feedback.message != FeedbackMessage.none) ...<Widget>[
-            const SizedBox(height: 18),
-            FeedbackPanel(
-              message: feedback.message,
-              isLast: _index == _rounds.length - 1,
-              onNext: _next,
+            const SizedBox(height: 24),
+            GameChoiceGrid(
+              maxColumns: 2,
+              children: <Widget>[
+                for (int i = 0; i < currentRound.choices.length; i++)
+                  GameStagger(
+                    index: i,
+                    child: _familyChoice(
+                      currentRound.choices[i],
+                      feedback,
+                      currentRound,
+                    ),
+                  ),
+              ],
             ),
+            if (feedback != null &&
+                feedback.message != FeedbackMessage.none) ...<Widget>[
+              const SizedBox(height: 18),
+              FeedbackPanel(
+                message: feedback.message,
+                isLast: _index == _rounds.length - 1,
+                onNext: _next,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -333,14 +348,22 @@ class _FamilyPhoto extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.surfaceLow,
+        color: AppColors.brightLavender,
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.outlineVariant, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
       child: provider == null
-          ? const Icon(Icons.person_outline_rounded, size: 72)
-          : Image(image: provider, fit: BoxFit.cover),
+          ? const ExcludeSemantics(
+              child: Icon(Icons.person_outline_rounded, size: 72),
+            )
+          : Image(
+              image: provider,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const ExcludeSemantics(
+                child: Icon(Icons.person_outline_rounded, size: 72),
+              ),
+            ),
     );
   }
 }

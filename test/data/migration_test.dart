@@ -8,14 +8,14 @@ void main() {
     final AppDatabase database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     expect(database.schemaVersion, 1);
-    final List<Map<String, dynamic>> tables = await database
+    final List<QueryRow> tables = await database
         .customSelect(
           'SELECT name FROM sqlite_master WHERE type = ?',
           variables: <Variable<Object>>[Variable<String>('table')],
         )
         .get();
     expect(
-      tables.map((Map<String, dynamic> row) => row['name']),
+      tables.map((QueryRow row) => row.data['name']),
       contains('game_session_rows'),
     );
     expect(tables.length, greaterThanOrEqualTo(7));
@@ -27,6 +27,5 @@ void main() {
     final MigrationStrategy strategy = database.migration;
     expect(strategy.onCreate, isNotNull);
     expect(strategy.onUpgrade, isNotNull);
-    expect(strategy.onDowngrade, isNotNull);
   });
 }
