@@ -29,14 +29,23 @@ double _contrast(Color foreground, Color background) {
 
 void main() {
   group('palette', () {
-    test('matches the fixed brief exactly', () {
-      expect(AppColors.brightIvory, const Color(0xFFFFF5E9));
-      expect(AppColors.blushRose, const Color(0xFFF0C2C8));
-      expect(AppColors.brightLavender, const Color(0xFFCDBCEB));
-      expect(AppColors.royalPlum, const Color(0xFF805080));
-      expect(AppColors.sunshineChampagne, const Color(0xFFF3D18D));
-      expect(AppColors.deepBerry, const Color(0xFF55404C));
-      expect(AppColors.coralPeach, const Color(0xFFEBAF9E));
+    test('matches the semantic tokens', () {
+      expect(AppColors.bgBase, const Color(0xFFFAF6EF));
+      expect(AppColors.bgRaised, const Color(0xFFFFFFFF));
+      expect(AppColors.bgSunken, const Color(0xFFF0EADF));
+      expect(AppColors.textPrimary, const Color(0xFF2B2620));
+      expect(AppColors.textSecondary, const Color(0xFF5C554C));
+      expect(AppColors.textInverse, const Color(0xFFFAF6EF));
+      expect(AppColors.primary500, const Color(0xFF456F7A));
+      expect(AppColors.primary600, const Color(0xFF3E6A76));
+      expect(AppColors.primary100, const Color(0xFFDCEAEC));
+      expect(AppColors.accent500, const Color(0xFF8C5A1F));
+      expect(AppColors.accent100, const Color(0xFFF5E7CE));
+      expect(AppColors.supportSage, const Color(0xFF819B78));
+      expect(AppColors.supportLavender, const Color(0xFFA79BB5));
+      expect(AppColors.success500, const Color(0xFF4C704C));
+      expect(AppColors.warning500, const Color(0xFF9E5941));
+      expect(AppColors.danger500, const Color(0xFFA54E3D));
     });
 
     test('deep berry body text is at least 4.5:1 on every surface', () {

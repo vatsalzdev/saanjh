@@ -1,4 +1,5 @@
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +10,7 @@ import '../helpers/pump_app.dart';
 
 /// Very large system text must not break layout or hide the main actions.
 void main() {
-  for (final double scale in <double>[1.5, 2.0]) {
+  for (final double scale in <double>[1.0, 1.3, 1.6, 2.0]) {
     testWidgets('welcome lays out at ${scale}x text scale', (
       WidgetTester tester,
     ) async {
@@ -123,6 +124,20 @@ void main() {
       expect(find.byType(GameChoiceCard), findsWidgets);
     });
   }
+
+  test('type scale meets dementia-care minimums', () {
+    final TextTheme text = AppTypography.textThemeFor(const Locale('en'));
+    expect(AppTypography.displaySize, 36);
+    expect(AppTypography.headingSize, 28);
+    expect(AppTypography.titleSize, 24);
+    expect(AppTypography.bodySize, greaterThanOrEqualTo(20));
+    expect(AppTypography.labelSize, greaterThanOrEqualTo(18));
+    expect(AppTypography.buttonSize, greaterThanOrEqualTo(20));
+    expect(AppTypography.captionSize, 16);
+    expect(text.bodyMedium?.fontSize, greaterThanOrEqualTo(20));
+    expect(text.bodySmall?.fontSize, 16);
+    expect(text.labelLarge?.fontSize, greaterThanOrEqualTo(20));
+  });
 
   testWidgets('a narrow phone width still reaches the role cards', (
     WidgetTester tester,

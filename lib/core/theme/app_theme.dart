@@ -1,54 +1,56 @@
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The app theme, built by hand from the fixed palette.
-///
-/// We deliberately do not use `ColorScheme.fromSeed`: the brief specifies
-/// exact colours, and a generated scheme would drift away from them.
+/// Dementia-appropriate theme: warm low-arousal surfaces, large targets and
+/// no hard borders except focus rings. Built by hand so tokens cannot drift.
 abstract final class AppTheme {
   static ThemeData light({Locale locale = const Locale('en')}) {
-    final ColorScheme scheme = const ColorScheme(
+    const ColorScheme scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: AppColors.royalPlum,
-      onPrimary: AppColors.white,
-      primaryContainer: AppColors.blushRose,
-      onPrimaryContainer: AppColors.deepBerry,
-      secondary: AppColors.brightLavender,
-      onSecondary: AppColors.deepBerry,
-      secondaryContainer: AppColors.brightLavender,
-      onSecondaryContainer: AppColors.deepBerry,
-      tertiary: AppColors.sunshineChampagne,
-      onTertiary: AppColors.deepBerry,
-      tertiaryContainer: AppColors.sunshineChampagne,
-      onTertiaryContainer: AppColors.deepBerry,
-      error: AppColors.berryRed,
-      onError: AppColors.white,
-      errorContainer: Color(0xFFF6DDE1),
-      onErrorContainer: AppColors.deepBerry,
-      surface: AppColors.brightIvory,
-      onSurface: AppColors.deepBerry,
-      surfaceDim: Color(0xFFEAD9CB),
-      surfaceBright: AppColors.white,
-      surfaceContainerLowest: AppColors.white,
-      surfaceContainerLow: AppColors.surfaceLow,
-      surfaceContainer: Color(0xFFFBEEE2),
-      surfaceContainerHigh: AppColors.surfaceHigh,
-      surfaceContainerHighest: AppColors.surfaceHighest,
-      onSurfaceVariant: AppColors.onSurfaceMuted,
-      outline: AppColors.outline,
+      primary: AppColors.primary500,
+      onPrimary: AppColors.textInverse,
+      primaryContainer: AppColors.primary100,
+      onPrimaryContainer: AppColors.textPrimary,
+      secondary: AppColors.accent500,
+      onSecondary: AppColors.textInverse,
+      secondaryContainer: AppColors.accent100,
+      onSecondaryContainer: AppColors.textPrimary,
+      tertiary: AppColors.supportSage,
+      onTertiary: AppColors.textPrimary,
+      tertiaryContainer: AppColors.accent100,
+      onTertiaryContainer: AppColors.textPrimary,
+      error: AppColors.danger500,
+      onError: AppColors.textInverse,
+      errorContainer: AppColors.accent100,
+      onErrorContainer: AppColors.textPrimary,
+      surface: AppColors.bgBase,
+      onSurface: AppColors.textPrimary,
+      surfaceDim: AppColors.bgSunken,
+      surfaceBright: AppColors.bgRaised,
+      surfaceContainerLowest: AppColors.bgRaised,
+      surfaceContainerLow: AppColors.bgBase,
+      surfaceContainer: AppColors.bgSunken,
+      surfaceContainerHigh: AppColors.accent100,
+      surfaceContainerHighest: AppColors.primary100,
+      onSurfaceVariant: AppColors.textSecondary,
+      outline: AppColors.focusRing,
       outlineVariant: AppColors.outlineVariant,
-      shadow: AppColors.deepBerry,
-      scrim: AppColors.deepBerry,
-      inverseSurface: AppColors.deepBerry,
-      onInverseSurface: AppColors.brightIvory,
-      inversePrimary: AppColors.blushRose,
+      shadow: AppColors.textPrimary,
+      scrim: AppColors.textPrimary,
+      inverseSurface: AppColors.textPrimary,
+      onInverseSurface: AppColors.textInverse,
+      inversePrimary: AppColors.primary100,
       surfaceTint: Colors.transparent,
     );
 
     final TextTheme textTheme = AppTypography.textThemeFor(locale);
-    final RoundedRectangleBorder buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+    final String family = AppTypography.typographyFor(locale);
+    const RoundedRectangleBorder buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(
+        Radius.circular(AppMetrics.pillRadius),
+      ),
     );
 
     return ThemeData(
@@ -64,123 +66,138 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge,
-        iconTheme: const IconThemeData(size: 28, color: AppColors.deepBerry),
+        titleTextStyle: AppTypography.heading.copyWith(fontFamily: family),
+        iconTheme: const IconThemeData(size: 32, color: AppColors.textPrimary),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLow,
+        color: scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.outlineVariant),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll<Size>(Size(64, 56)),
-          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(AppMetrics.primaryTarget, AppMetrics.primaryTarget),
           ),
-          shape: WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(
+              horizontal: AppMetrics.s8,
+              vertical: AppMetrics.s4,
+            ),
+          ),
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
           textStyle: WidgetStatePropertyAll<TextStyle?>(
-            textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+            AppTypography.button.copyWith(fontFamily: family),
           ),
           backgroundColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.disabled)) {
-              return AppColors.blushRose;
+              return AppColors.bgSunken;
             }
-            return AppColors.royalPlum;
+            if (states.contains(WidgetState.pressed)) {
+              return AppColors.primary600;
+            }
+            return AppColors.primary500;
           }),
           foregroundColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.disabled)) {
-              return AppColors.deepBerry;
+              return AppColors.textSecondary;
             }
-            return AppColors.white;
+            return AppColors.textInverse;
           }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll<Size>(Size(64, 56)),
-          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(AppMetrics.secondaryTarget, AppMetrics.secondaryTarget),
           ),
-          shape: WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(
+              horizontal: AppMetrics.s6,
+              vertical: AppMetrics.s3,
+            ),
+          ),
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
           textStyle: WidgetStatePropertyAll<TextStyle?>(
-            textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+            AppTypography.button.copyWith(fontFamily: family),
           ),
           foregroundColor: const WidgetStatePropertyAll<Color>(
-            AppColors.deepBerry,
+            AppColors.textPrimary,
           ),
           side: const WidgetStatePropertyAll<BorderSide>(
-            BorderSide(color: AppColors.outline, width: 2),
+            BorderSide(color: AppColors.focusRing, width: AppMetrics.focusRingWidth),
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll<Size>(Size(48, 48)),
-          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-            EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(AppMetrics.secondaryTarget, AppMetrics.secondaryTarget),
           ),
-          shape: WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
           textStyle: WidgetStatePropertyAll<TextStyle?>(
-            textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+            AppTypography.label.copyWith(fontFamily: family),
           ),
           foregroundColor: const WidgetStatePropertyAll<Color>(
-            AppColors.royalPlum,
+            AppColors.primary500,
           ),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll<Size>(Size(48, 48)),
-          iconSize: const WidgetStatePropertyAll<double>(26),
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(AppMetrics.secondaryTarget, AppMetrics.secondaryTarget),
+          ),
+          iconSize: const WidgetStatePropertyAll<double>(32),
           foregroundColor: const WidgetStatePropertyAll<Color>(
-            AppColors.deepBerry,
+            AppColors.textPrimary,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: scheme.surfaceContainerLow,
+        fillColor: AppColors.bgSunken,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 18,
+          horizontal: AppMetrics.s6,
+          vertical: AppMetrics.s4,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.outlineVariant),
+          borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.outlineVariant),
+          borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.royalPlum, width: 2),
+          borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
+          borderSide: const BorderSide(
+            color: AppColors.focusRing,
+            width: AppMetrics.focusRingWidth,
+          ),
         ),
-        labelStyle: textTheme.bodyMedium,
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.onSurfaceMuted,
-        ),
+        labelStyle: AppTypography.label,
+        hintStyle: AppTypography.label.copyWith(color: AppColors.textSecondary),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.brightLavender,
-        selectedColor: AppColors.royalPlum,
-        labelStyle: textTheme.labelSmall?.copyWith(
-          color: AppColors.deepBerry,
-        ),
-        secondaryLabelStyle: textTheme.labelSmall?.copyWith(
-          color: AppColors.white,
+        backgroundColor: AppColors.primary100,
+        selectedColor: AppColors.primary500,
+        labelStyle: AppTypography.label.copyWith(color: AppColors.textPrimary),
+        secondaryLabelStyle: AppTypography.label.copyWith(
+          color: AppColors.textInverse,
         ),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppMetrics.s4,
+          vertical: AppMetrics.s2,
+        ),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.outlineVariant,
@@ -190,32 +207,35 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: textTheme.headlineSmall,
-        contentTextStyle: textTheme.bodyMedium,
+        titleTextStyle: AppTypography.heading.copyWith(fontFamily: family),
+        contentTextStyle: AppTypography.body.copyWith(fontFamily: family),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.brightIvory,
+        backgroundColor: AppColors.bgBase,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppMetrics.pillRadius),
+          ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.deepBerry,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.brightIvory,
+        backgroundColor: AppColors.textPrimary,
+        contentTextStyle: AppTypography.label.copyWith(
+          fontFamily: family,
+          color: AppColors.textInverse,
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.royalPlum,
+        color: AppColors.primary500,
       ),
       splashFactory: InkSparkle.splashFactory,
     );
