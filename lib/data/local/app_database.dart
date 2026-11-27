@@ -139,6 +139,18 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (Migrator migrator) async {
       await migrator.createAll();
     },
+    // v1 -> v2 will go here. Keep each step additive and idempotent; never
+    // recreate v1 tables or drop columns without a tested copy-table step.
+    onUpgrade: (Migrator migrator, int from, int to) async {
+      if (from < 2 && to >= 2) {
+        // No v2 fields yet: nothing to run.
+      }
+    },
+    // Downgrades are not supported by the shipped app; leave data untouched
+    // rather than deleting a user's care history.
+    onDowngrade: (Migrator migrator, int from, int to) async {
+      // Intentionally empty.
+    },
   );
 
   /// Inserts the demo content once. Real users start with an empty database in

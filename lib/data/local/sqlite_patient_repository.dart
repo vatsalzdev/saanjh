@@ -39,25 +39,39 @@ class SqlitePatientRepository implements PatientRepository {
   }
 
   @override
-  Stream<List<Patient>> watchPatientsForCaregiver(String caregiverId) {
+  Stream<List<Patient>> watchPatientsForCaregiver(String caregiverId) async* {
     final DataActor actor = _auth.requireActor();
     if (actor.isPatient || actor.userId != caregiverId || actor.role != UserRole.caregiver) {
-      return Stream<List<Patient>>.error(
-        UnauthorizedDataAccessException('Caregiver access denied.'),
-      );
+      throw UnauthorizedDataAccessException('Caregiver access denied.');
     }
-    return _watchPatientsFor(caregiverId, UserRole.caregiver);
+    await for (final List<Patient> patients
+        in _watchPatientsFor(caregiverId, UserRole.caregiver)) {
+      final DataActor current = _auth.requireActor();
+      if (current.isPatient ||
+          current.userId != caregiverId ||
+          current.role != UserRole.caregiver) {
+        throw UnauthorizedDataAccessException('Caregiver access denied.');
+      }
+      yield patients;
+    }
   }
 
   @override
-  Stream<List<Patient>> watchPatientsForDoctor(String doctorId) {
+  Stream<List<Patient>> watchPatientsForDoctor(String doctorId) async* {
     final DataActor actor = _auth.requireActor();
     if (actor.isPatient || actor.userId != doctorId || actor.role != UserRole.doctor) {
-      return Stream<List<Patient>>.error(
-        UnauthorizedDataAccessException('Doctor access denied.'),
-      );
+      throw UnauthorizedDataAccessException('Doctor access denied.');
     }
-    return _watchPatientsFor(doctorId, UserRole.doctor);
+    await for (final List<Patient> patients
+        in _watchPatientsFor(doctorId, UserRole.doctor)) {
+      final DataActor current = _auth.requireActor();
+      if (current.isPatient ||
+          current.userId != doctorId ||
+          current.role != UserRole.doctor) {
+        throw UnauthorizedDataAccessException('Doctor access denied.');
+      }
+      yield patients;
+    }
   }
 
   Future<List<Patient>> _patientsFor(String userId, UserRole role) async {

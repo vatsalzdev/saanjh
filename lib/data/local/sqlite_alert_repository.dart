@@ -20,10 +20,10 @@ class SqliteAlertRepository implements AlertRepository {
   @override
   Stream<List<AlertRecord>> watchAlerts(String patientId) async* {
     await _auth.requirePatientAccess(patientId);
-    yield* _query(patientId).watch().map(
-      (List<AlertRow> rows) =>
-          rows.map((AlertRow row) => row.toModel()).toList(),
-    );
+    await for (final List<AlertRow> rows in _query(patientId).watch()) {
+      await _auth.requirePatientAccess(patientId);
+      yield rows.map((AlertRow row) => row.toModel()).toList();
+    }
   }
 
   @override

@@ -32,18 +32,18 @@ class SqliteFamilyRepository implements FamilyRepository {
   @override
   Stream<List<FamilyMember>> watchFamilyMembers(String patientId) async* {
     await _auth.requirePatientAccess(patientId);
-    yield* (_db.select(_db.familyMemberRows)
+    final Stream<List<FamilyMemberRow>> rows = (_db.select(_db.familyMemberRows)
           ..where(
             (FamilyMemberRows table) => table.patientId.equals(patientId),
           )
           ..orderBy(<OrderClauseGenerator<FamilyMemberRows>>[
             (FamilyMemberRows table) => OrderingTerm.asc(table.name),
           ]))
-        .watch()
-        .map(
-          (List<FamilyMemberRow> rows) =>
-              rows.map((FamilyMemberRow row) => row.toModel()).toList(),
-        );
+        .watch();
+    await for (final List<FamilyMemberRow> batch in rows) {
+      await _auth.requirePatientAccess(patientId);
+      yield batch.map((FamilyMemberRow row) => row.toModel()).toList();
+    }
   }
 
   @override
@@ -59,18 +59,23 @@ class SqliteFamilyRepository implements FamilyRepository {
       throw ArgumentError('Photo must be stored in app-managed storage.');
     }
 
-    final FamilyMember? existing = await getFamilyMember(
-      member.patientId,
-      member.id,
-    );
-    final String? previousPath = existing?.photoStoragePath;
+    // Authorize against the stored row owner, not the caller-supplied ID.
+    // A scoped lookup would miss rows owned by another patient and allow an
+    // overwrite/reassignment through insertOnConflictUpdate.
+    final FamilyMemberRow? stored = await (_db.select(_db.familyMemberRows)
+          ..where((FamilyMemberRows table) => table.id.equals(member.id)))
+        .getSingleOrNull();
+    if (stored != null && stored.patientId != member.patientId) {
+      throw ArgumentError('Family member belongs to another patient.');
+    }
+    final String? previousPath = stored?.photoStoragePath;
 
     await _db
         .into(_db.familyMemberRows)
         .insertOnConflictUpdate(
           FamilyMemberRowsCompanion.insert(
             id: member.id,
-            patientId: member.patientId,
+            patientId: stored?.patientId ?? member.patientId,
             name: member.name,
             relationship: member.relationship.id,
             photoAssetPath: Value<String?>(member.photoAssetPath),

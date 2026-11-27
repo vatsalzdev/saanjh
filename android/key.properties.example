@@ -1,0 +1,6 @@
+# Copy to android/key.properties and fill in locally. Never commit the real file.
+# Use an absolute path or a path relative to android/app/.
+storeFile=/absolute/path/to/saanjh-release.jks
+storePassword=CHANGE_ME
+keyAlias=saanjh
+keyPassword=CHANGE_ME

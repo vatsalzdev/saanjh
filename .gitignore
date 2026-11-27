@@ -55,6 +55,7 @@ ios/Flutter/ephemeral/
 ios/Flutter/flutter_export_environment.sh
 
 # Local secrets/credentials/keys (defensive)
+android/key.properties
 .env
 .env.*
 !.env.example

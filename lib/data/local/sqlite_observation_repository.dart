@@ -21,10 +21,10 @@ class SqliteObservationRepository implements ObservationRepository {
   @override
   Stream<List<Observation>> watchObservations(String patientId) async* {
     await _auth.requirePatientAccess(patientId);
-    yield* _query(patientId).watch().map(
-      (List<ObservationRow> rows) =>
-          rows.map((ObservationRow row) => row.toModel()).toList(),
-    );
+    await for (final List<ObservationRow> rows in _query(patientId).watch()) {
+      await _auth.requirePatientAccess(patientId);
+      yield rows.map((ObservationRow row) => row.toModel()).toList();
+    }
   }
 
   @override

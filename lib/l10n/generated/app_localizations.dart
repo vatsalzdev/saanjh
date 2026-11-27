@@ -11,58 +11,9 @@ import 'app_localizations_en.dart';
 
 /// Callers can lookup localized strings with an instance of AppLocalizations
 /// returned by `AppLocalizations.of(context)`.
-///
-/// Applications need to include `AppLocalizations.delegate()` in their app's
-/// `localizationDelegates` list, and the locales they support in the app's
-/// `supportedLocales` list. For example:
-///
-/// ```dart
-/// import 'generated/app_localizations.dart';
-///
-/// return MaterialApp(
-///   localizationsDelegates: AppLocalizations.localizationsDelegates,
-///   supportedLocales: AppLocalizations.supportedLocales,
-///   home: MyApplicationHome(),
-/// );
-/// ```
-///
-/// ## Update pubspec.yaml
-///
-/// Please make sure to update your pubspec.yaml to include the following
-/// packages:
-///
-/// ```yaml
-/// dependencies:
-///   # Internationalization support.
-///   flutter_localizations:
-///     sdk: flutter
-///   intl: any # Use the pinned version from flutter_localizations
-///
-///   # Rest of dependencies
-/// ```
-///
-/// ## iOS Applications
-///
-/// iOS applications define key application metadata, including supported
-/// locales, in an Info.plist file that is built into the application bundle.
-/// To configure the locales supported by your app, you’ll need to edit this
-/// file.
-///
-/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
-/// Then, in the Project Navigator, open the Info.plist file under the Runner
-/// project’s Runner folder.
-///
-/// Next, select the Information Property List item, select Add Item from the
-/// Editor menu, then select Localizations from the pop-up menu.
-///
-/// Select and expand the newly-created Localizations item then, for each
-/// locale your application supports, add a new item and select the locale
-/// you wish to add from the pop-up menu in the Value field. This list should
-/// be consistent with the languages listed in the AppLocalizations.supportedLocales
-/// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale);
 
   final String localeName;
 
@@ -73,452 +24,982 @@ abstract class AppLocalizations {
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
-  /// A list of this localizations delegate along with the default localizations
-  /// delegates.
-  ///
-  /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
-  ///
-  /// Additional delegates can be added by appending to this list in
-  /// MaterialApp. This list does not have to be used at all if a custom list
-  /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
-  /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Saanjh Care'**
+  /// `appTitle`
   String get appTitle;
 
-  /// No description provided for @appTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle activities, shared moments'**
+  /// `appTagline`
   String get appTagline;
 
-  /// No description provided for @demoDataLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo data'**
+  /// `demoDataLabel`
   String get demoDataLabel;
 
-  /// No description provided for @demoDataBannerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo data is on'**
+  /// `demoDataBannerTitle`
   String get demoDataBannerTitle;
 
-  /// No description provided for @demoDataBannerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No real patient information is shown. Demo family portraits are illustrations, not real people.'**
+  /// `demoDataBannerBody`
   String get demoDataBannerBody;
 
-  /// No description provided for @privacyNoticeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy notice'**
+  /// `privacyNoticeTitle`
   String get privacyNoticeTitle;
 
-  /// No description provided for @privacyNoticeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This app keeps information on this device so you can use gentle activities and review activity.\n\nWhat is stored: the patient name you use in the app, game activity, care notes, settings, and family photos you choose to add.\n\nFamily photos: a photo is only saved when the patient or their legal guardian agrees, and the person in the photo agrees. You can remove a photo, remove a family member, or withdraw photo consent at any time.\n\nCaregiver PIN: the PIN protects caregiver and doctor areas on this device. If you forget the PIN, you can reset it on this device. Resetting the PIN does not delete care data or photos.\n\nActivity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.\n\nThis is a demonstration build. Legal requirements such as the India DPDP Act or HIPAA must be reviewed before real-world use.'**
+  /// `privacyNoticeBody`
   String get privacyNoticeBody;
 
-  /// No description provided for @closeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
+  /// `closeButton`
   String get closeButton;
 
-  /// No description provided for @backButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
+  /// `backButton`
   String get backButton;
 
-  /// No description provided for @backToWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to welcome'**
+  /// `backToWelcome`
   String get backToWelcome;
 
-  /// No description provided for @continueButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
+  /// `continueButton`
   String get continueButton;
 
-  /// No description provided for @versionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
+  /// `versionLabel`
   String versionLabel(String version);
 
-  /// No description provided for @appVersionNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'0.2.0'**
+  /// `appVersionNumber`
   String get appVersionNumber;
 
-  /// No description provided for @licensesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Licences and credits'**
+  /// `licensesLabel`
   String get licensesLabel;
 
-  /// No description provided for @notClinicalDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity indicators only. This app does not diagnose or measure memory clinically.'**
+  /// `notClinicalDisclaimer`
   String get notClinicalDisclaimer;
 
-  /// No description provided for @loadingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading…'**
+  /// `loadingLabel`
   String get loadingLabel;
 
-  /// No description provided for @errorGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong. Please try again.'**
+  /// `errorGeneric`
   String get errorGeneric;
 
-  /// No description provided for @retryButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
+  /// `retryButton`
   String get retryButton;
 
-  /// No description provided for @pageNotFoundTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'This page is not here'**
+  /// `pageNotFoundTitle`
   String get pageNotFoundTitle;
 
-  /// No description provided for @pageNotFoundBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Let us go back to the welcome screen.'**
+  /// `pageNotFoundBody`
   String get pageNotFoundBody;
 
-  /// No description provided for @chooseRoleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a role to preview'**
+  /// `chooseRoleTitle`
   String get chooseRoleTitle;
 
-  /// No description provided for @chooseRoleSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'This is a demo role switcher. In everyday use, a caregiver starts Patient Mode.'**
+  /// `chooseRoleSubtitle`
   String get chooseRoleSubtitle;
 
-  /// No description provided for @patientRoleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Patient mode'**
+  /// `patientRoleTitle`
   String get patientRoleTitle;
 
-  /// No description provided for @patientRoleDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'A simple, quiet space for playing games.'**
+  /// `patientRoleDescription`
   String get patientRoleDescription;
 
-  /// No description provided for @caregiverRoleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Caregiver'**
+  /// `caregiverRoleTitle`
   String get caregiverRoleTitle;
 
-  /// No description provided for @caregiverRoleDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Family, settings and activity at a glance.'**
+  /// `caregiverRoleDescription`
   String get caregiverRoleDescription;
 
-  /// No description provided for @doctorRoleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Doctor'**
+  /// `doctorRoleTitle`
   String get doctorRoleTitle;
 
-  /// No description provided for @doctorRoleDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Assigned patients and activity summaries.'**
+  /// `doctorRoleDescription`
   String get doctorRoleDescription;
 
-  /// No description provided for @openPrivacyNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Read the privacy notice'**
+  /// `openPrivacyNotice`
   String get openPrivacyNotice;
 
-  /// No description provided for @roleCardSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Open {role}'**
+  /// `roleCardSemantics`
   String roleCardSemantics(String role);
 
-  /// No description provided for @greetingMorning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning'**
+  /// `greetingMorning`
   String get greetingMorning;
 
-  /// No description provided for @greetingAfternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon'**
+  /// `greetingAfternoon`
   String get greetingAfternoon;
 
-  /// No description provided for @greetingEvening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening'**
+  /// `greetingEvening`
   String get greetingEvening;
 
-  /// No description provided for @patientGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {name}'**
+  /// `patientGreeting`
   String patientGreeting(String name);
 
-  /// No description provided for @patientEncouragingMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'It is lovely to see you. Take your time and enjoy yourself.'**
+  /// `patientEncouragingMessage`
   String get patientEncouragingMessage;
 
-  /// No description provided for @patientBeginTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A place to begin'**
+  /// `patientBeginTitle`
   String get patientBeginTitle;
 
-  /// No description provided for @patientMoreActivitiesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'More gentle activities'**
+  /// `patientMoreActivitiesTitle`
   String get patientMoreActivitiesTitle;
 
-  /// No description provided for @patientMoreActivitiesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose something else whenever you like.'**
+  /// `patientMoreActivitiesSubtitle`
   String get patientMoreActivitiesSubtitle;
 
-  /// No description provided for @openButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
+  /// `openButton`
   String get openButton;
 
-  /// No description provided for @startPlaying.
-  ///
-  /// In en, this message translates to:
-  /// **'Start playing'**
+  /// `startPlaying`
   String get startPlaying;
 
-  /// No description provided for @homeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
+  /// `homeButton`
   String get homeButton;
 
-  /// No description provided for @musicTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Music'**
+  /// `musicTitle`
   String get musicTitle;
 
-  /// No description provided for @caregiverTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Caregiver'**
+  /// `caregiverTitle`
   String get caregiverTitle;
 
-  /// No description provided for @caregiverPatientsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your patients'**
+  /// `caregiverPatientsTitle`
   String get caregiverPatientsTitle;
 
-  /// No description provided for @caregiverPatientCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 patient} other{{count} patients}}'**
+  /// `caregiverPatientCount`
   String caregiverPatientCount(int count);
 
-  /// No description provided for @patientAge.
-  ///
-  /// In en, this message translates to:
-  /// **'Age {age}'**
+  /// `patientAge`
   String patientAge(int age);
 
-  /// No description provided for @familyMemberCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 family member} other{{count} family members}}'**
+  /// `familyMemberCount`
   String familyMemberCount(int count);
 
-  /// No description provided for @lastActivityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Last activity: {date}'**
+  /// `lastActivityLabel`
   String lastActivityLabel(String date);
 
-  /// No description provided for @noActivityYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No activity yet'**
+  /// `noActivityYet`
   String get noActivityYet;
 
-  /// No description provided for @syncStatusTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync status'**
+  /// `syncStatusTitle`
   String get syncStatusTitle;
 
-  /// No description provided for @syncStatusSample.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo data — stored on this device only'**
+  /// `syncStatusSample`
   String get syncStatusSample;
 
-  /// No description provided for @caregiverPreviewNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only patients assigned to this caregiver are shown.'**
+  /// `caregiverPreviewNote`
   String get caregiverPreviewNote;
 
-  /// No description provided for @doctorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Doctor'**
+  /// `doctorTitle`
   String get doctorTitle;
 
-  /// No description provided for @doctorPatientsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Assigned patients'**
+  /// `doctorPatientsTitle`
   String get doctorPatientsTitle;
 
-  /// No description provided for @assignedPatientCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 assigned patient} other{{count} assigned patients}}'**
+  /// `assignedPatientCount`
   String assignedPatientCount(int count);
 
-  /// No description provided for @doctorPreviewNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Only patients assigned to this doctor are shown. Activity indicators are not clinical assessments.'**
+  /// `doctorPreviewNote`
   String get doctorPreviewNote;
 
-  /// No description provided for @gameMemoryRecallTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remember and Recall'**
+  /// `gameMemoryRecallTitle`
   String get gameMemoryRecallTitle;
 
-  /// No description provided for @gameMemoryRecallDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Look at a few things, then answer a gentle question.'**
+  /// `gameMemoryRecallDescription`
   String get gameMemoryRecallDescription;
 
-  /// No description provided for @gameWhoIsThisTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Who Is This?'**
+  /// `gameWhoIsThisTitle`
   String get gameWhoIsThisTitle;
 
-  /// No description provided for @gameWhoIsThisDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'See a familiar face and choose who it is.'**
+  /// `gameWhoIsThisDescription`
   String get gameWhoIsThisDescription;
 
-  /// No description provided for @gameWhatsMissingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What’s Missing?'**
+  /// `gameWhatsMissingTitle`
   String get gameWhatsMissingTitle;
 
-  /// No description provided for @gameWhatsMissingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Notice which familiar thing has gone.'**
+  /// `gameWhatsMissingDescription`
   String get gameWhatsMissingDescription;
 
-  /// No description provided for @gameWhereDoesItBelongTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Where Does It Belong?'**
+  /// `gameWhereDoesItBelongTitle`
   String get gameWhereDoesItBelongTitle;
 
-  /// No description provided for @gameWhereDoesItBelongDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Guide each thing to its cosy home.'**
+  /// `gameWhereDoesItBelongDescription`
   String get gameWhereDoesItBelongDescription;
 
-  /// No description provided for @gameMemoryRecallShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Remember'**
+  /// `gameMemoryRecallShort`
   String get gameMemoryRecallShort;
 
-  /// No description provided for @gameWhoIsThisShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Who is this?'**
+  /// `gameWhoIsThisShort`
   String get gameWhoIsThisShort;
 
-  /// No description provided for @gameWhatsMissingShort.
-  ///
-  /// In en, this message translates to:
-  /// **'What’s missing?'**
+  /// `gameWhatsMissingShort`
   String get gameWhatsMissingShort;
 
-  /// No description provided for @gameWhereDoesItBelongShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Where does it belong?'**
+  /// `gameWhereDoesItBelongShort`
   String get gameWhereDoesItBelongShort;
 
-  /// No description provided for @difficultyEasy.
-  ///
-  /// In en, this message translates to:
-  /// **'Easy'**
+  /// `difficultyEasy`
   String get difficultyEasy;
 
-  /// No description provided for @difficultyMedium.
-  ///
-  /// In en, this message translates to:
-  /// **'Medium'**
+  /// `difficultyMedium`
   String get difficultyMedium;
 
-  /// No description provided for @difficultyAdvanced.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced'**
+  /// `difficultyAdvanced`
   String get difficultyAdvanced;
+
+  /// `observationTimeLabel`
+  String observationTimeLabel(int seconds);
+
+  /// `stillModeTitle`
+  String get stillModeTitle;
+
+  /// `stillModeDescription`
+  String get stillModeDescription;
+
+  /// `takeYourTime`
+  String get takeYourTime;
+
+  /// `relationshipMother`
+  String get relationshipMother;
+
+  /// `relationshipFather`
+  String get relationshipFather;
+
+  /// `relationshipSon`
+  String get relationshipSon;
+
+  /// `relationshipDaughter`
+  String get relationshipDaughter;
+
+  /// `relationshipSpouse`
+  String get relationshipSpouse;
+
+  /// `relationshipSibling`
+  String get relationshipSibling;
+
+  /// `relationshipGrandchild`
+  String get relationshipGrandchild;
+
+  /// `relationshipFriend`
+  String get relationshipFriend;
+
+  /// `relationshipOther`
+  String get relationshipOther;
+
+  /// `categoryKitchen`
+  String get categoryKitchen;
+
+  /// `categoryBathroom`
+  String get categoryBathroom;
+
+  /// `categoryBedroom`
+  String get categoryBedroom;
+
+  /// `categoryLivingRoom`
+  String get categoryLivingRoom;
+
+  /// `categoryClothing`
+  String get categoryClothing;
+
+  /// `categoryFruit`
+  String get categoryFruit;
+
+  /// `categoryVegetable`
+  String get categoryVegetable;
+
+  /// `categoryAnimal`
+  String get categoryAnimal;
+
+  /// `categoryGarden`
+  String get categoryGarden;
+
+  /// `metricResponseAccuracy`
+  String get metricResponseAccuracy;
+
+  /// `metricAssistanceRate`
+  String get metricAssistanceRate;
+
+  /// `metricCompletionRate`
+  String get metricCompletionRate;
+
+  /// `metricEngagementIndicator`
+  String get metricEngagementIndicator;
+
+  /// `metricExplanationEngagement`
+  String get metricExplanationEngagement;
+
+  /// `noDataYet`
+  String get noDataYet;
+
+  /// `completionCompleted`
+  String get completionCompleted;
+
+  /// `completionExitedEarly`
+  String get completionExitedEarly;
+
+  /// `completionAbandoned`
+  String get completionAbandoned;
+
+  /// `alertNoActivityTitle`
+  String get alertNoActivityTitle;
+
+  /// `alertReducedActivityTitle`
+  String get alertReducedActivityTitle;
+
+  /// `alertIncreasedAssistanceTitle`
+  String get alertIncreasedAssistanceTitle;
+
+  /// `alertStateNew`
+  String get alertStateNew;
+
+  /// `alertStateAcknowledged`
+  String get alertStateAcknowledged;
+
+  /// `alertStateReviewed`
+  String get alertStateReviewed;
+
+  /// `roleCaregiver`
+  String get roleCaregiver;
+
+  /// `roleDoctor`
+  String get roleDoctor;
+
+  /// `addFamilyMember`
+  String get addFamilyMember;
+
+  /// `familyDisplayModeTitle`
+  String get familyDisplayModeTitle;
+
+  /// `familyDisplayModeRelationship`
+  String get familyDisplayModeRelationship;
+
+  /// `familyDisplayModeName`
+  String get familyDisplayModeName;
+
+  /// `activeFamilyMember`
+  String get activeFamilyMember;
+
+  /// `hiddenFamilyMember`
+  String get hiddenFamilyMember;
+
+  /// `photoConsentRecorded`
+  String photoConsentRecorded(String date, String name);
+
+  /// `pinIncorrect`
+  String get pinIncorrect;
+
+  /// `pinIncorrectRemaining`
+  String pinIncorrectRemaining(int count);
+
+  /// `pinLocked`
+  String get pinLocked;
+
+  /// `pinStorageError`
+  String get pinStorageError;
+
+  /// `pinCheckError`
+  String get pinCheckError;
+
+  /// `pinSaveError`
+  String get pinSaveError;
+
+  /// `pinFourDigits`
+  String get pinFourDigits;
+
+  /// `pinLabel`
+  String get pinLabel;
+
+  /// `pinSetTitle`
+  String get pinSetTitle;
+
+  /// `pinSetBody`
+  String get pinSetBody;
+
+  /// `pinConfirmTitle`
+  String get pinConfirmTitle;
+
+  /// `pinConfirmBody`
+  String get pinConfirmBody;
+
+  /// `pinSave`
+  String get pinSave;
+
+  /// `pinEnterTitle`
+  String get pinEnterTitle;
+
+  /// `pinEnterBody`
+  String get pinEnterBody;
+
+  /// `pinRecoveryNote`
+  String get pinRecoveryNote;
+
+  /// `pinForgot`
+  String get pinForgot;
+
+  /// `pinResetTitle`
+  String get pinResetTitle;
+
+  /// `pinResetBody`
+  String get pinResetBody;
+
+  /// `pinResetAction`
+  String get pinResetAction;
+
+  /// `musicPlay`
+  String get musicPlay;
+
+  /// `musicPause`
+  String get musicPause;
+
+  /// `musicVolume`
+  String get musicVolume;
+
+  /// `instructionMemoryRecallObserve`
+  String get instructionMemoryRecallObserve;
+
+  /// `instructionMemoryRecallQuestion`
+  String get instructionMemoryRecallQuestion;
+
+  /// `instructionWhoIsThis`
+  String get instructionWhoIsThis;
+
+  /// `instructionWhatsMissing`
+  String get instructionWhatsMissing;
+
+  /// `instructionSorting`
+  String get instructionSorting;
+
+  /// `feedbackTryAgain`
+  String get feedbackTryAgain;
+
+  /// `feedbackCorrect`
+  String get feedbackCorrect;
+
+  /// `feedbackAssisted`
+  String get feedbackAssisted;
+
+  /// `feedbackPause`
+  String get feedbackPause;
+
+  /// `gameSaveError`
+  String get gameSaveError;
+
+  /// `speechUnavailable`
+  String get speechUnavailable;
+
+  /// `hintButton`
+  String get hintButton;
+
+  /// `replayInstructions`
+  String get replayInstructions;
+
+  /// `readyButton`
+  String get readyButton;
+
+  /// `sessionSummaryTitle`
+  String get sessionSummaryTitle;
+
+  /// `sessionSummaryBody`
+  String get sessionSummaryBody;
+
+  /// `objectTawa`
+  String get objectTawa;
+
+  /// `objectLota`
+  String get objectLota;
+
+  /// `objectThali`
+  String get objectThali;
+
+  /// `objectChaiCup`
+  String get objectChaiCup;
+
+  /// `objectSpoon`
+  String get objectSpoon;
+
+  /// `objectPot`
+  String get objectPot;
+
+  /// `objectKettle`
+  String get objectKettle;
+
+  /// `objectBowl`
+  String get objectBowl;
+
+  /// `objectToothbrush`
+  String get objectToothbrush;
+
+  /// `objectSoap`
+  String get objectSoap;
+
+  /// `objectBathtub`
+  String get objectBathtub;
+
+  /// `objectShower`
+  String get objectShower;
+
+  /// `objectMirror`
+  String get objectMirror;
+
+  /// `objectComb`
+  String get objectComb;
+
+  /// `objectBed`
+  String get objectBed;
+
+  /// `objectLamp`
+  String get objectLamp;
+
+  /// `objectAlarmClock`
+  String get objectAlarmClock;
+
+  /// `objectWindow`
+  String get objectWindow;
+
+  /// `objectDoor`
+  String get objectDoor;
+
+  /// `objectTelevision`
+  String get objectTelevision;
+
+  /// `objectChair`
+  String get objectChair;
+
+  /// `objectBook`
+  String get objectBook;
+
+  /// `objectTelephone`
+  String get objectTelephone;
+
+  /// `objectShirt`
+  String get objectShirt;
+
+  /// `objectSaree`
+  String get objectSaree;
+
+  /// `objectKurta`
+  String get objectKurta;
+
+  /// `objectShoe`
+  String get objectShoe;
+
+  /// `objectSandal`
+  String get objectSandal;
+
+  /// `objectScarf`
+  String get objectScarf;
+
+  /// `objectHandbag`
+  String get objectHandbag;
+
+  /// `objectApple`
+  String get objectApple;
+
+  /// `objectBanana`
+  String get objectBanana;
+
+  /// `objectMango`
+  String get objectMango;
+
+  /// `objectOrange`
+  String get objectOrange;
+
+  /// `objectGrapes`
+  String get objectGrapes;
+
+  /// `objectWatermelon`
+  String get objectWatermelon;
+
+  /// `objectTomato`
+  String get objectTomato;
+
+  /// `objectBrinjal`
+  String get objectBrinjal;
+
+  /// `objectCarrot`
+  String get objectCarrot;
+
+  /// `objectCorn`
+  String get objectCorn;
+
+  /// `objectPotato`
+  String get objectPotato;
+
+  /// `objectCat`
+  String get objectCat;
+
+  /// `objectDog`
+  String get objectDog;
+
+  /// `objectCow`
+  String get objectCow;
+
+  /// `objectElephant`
+  String get objectElephant;
+
+  /// `objectParrot`
+  String get objectParrot;
+
+  /// `objectFish`
+  String get objectFish;
+
+  /// `objectFlower`
+  String get objectFlower;
+
+  /// `objectTree`
+  String get objectTree;
+
+  /// `objectDiya`
+  String get objectDiya;
+
+  /// `objectHandFan`
+  String get objectHandFan;
+
+  /// `objectUmbrella`
+  String get objectUmbrella;
+
+  /// `objectBicycle`
+  String get objectBicycle;
+
+  /// `questionProgress`
+  String questionProgress(int current, int total);
+
+  /// `nextButton`
+  String get nextButton;
+
+  /// `finishButton`
+  String get finishButton;
+
+  /// `finishNowButton`
+  String get finishNowButton;
+
+  /// `keepPlayingButton`
+  String get keepPlayingButton;
+
+  /// `leaveGameTitle`
+  String get leaveGameTitle;
+
+  /// `leaveGameBody`
+  String get leaveGameBody;
+
+  /// `gameUnavailableTitle`
+  String get gameUnavailableTitle;
+
+  /// `gameUnavailableBody`
+  String get gameUnavailableBody;
+
+  /// `gameNoQuestionsTitle`
+  String get gameNoQuestionsTitle;
+
+  /// `gameNoQuestionsBody`
+  String get gameNoQuestionsBody;
+
+  /// `musicTrackMorning`
+  String get musicTrackMorning;
+
+  /// `musicTrackEvening`
+  String get musicTrackEvening;
+
+  /// `musicTrackGarden`
+  String get musicTrackGarden;
+
+  /// `musicNowPlaying`
+  String musicNowPlaying(String track);
+
+  /// `musicChooseTrack`
+  String get musicChooseTrack;
+
+  /// `musicStartError`
+  String get musicStartError;
+
+  /// `musicControlError`
+  String get musicControlError;
+
+  /// `caregiverAreaButton`
+  String get caregiverAreaButton;
+
+  /// `pinSetupTitle`
+  String get pinSetupTitle;
+
+  /// `pinMismatch`
+  String get pinMismatch;
+
+  /// `pinChangeButton`
+  String get pinChangeButton;
+
+  /// `pinVerifyTitle`
+  String get pinVerifyTitle;
+
+  /// `unlockButton`
+  String get unlockButton;
+
+  /// `caregiverPatientNotFound`
+  String get caregiverPatientNotFound;
+
+  /// `overviewTitle`
+  String get overviewTitle;
+
+  /// `activityTitle`
+  String get activityTitle;
+
+  /// `settingsTitle`
+  String get settingsTitle;
+
+  /// `saveButton`
+  String get saveButton;
+
+  /// `settingsSaved`
+  String get settingsSaved;
+
+  /// `settingsSaveError`
+  String get settingsSaveError;
+
+  /// `familySectionTitle`
+  String get familySectionTitle;
+
+  /// `observationsTitle`
+  String get observationsTitle;
+
+  /// `addObservation`
+  String get addObservation;
+
+  /// `observationHint`
+  String get observationHint;
+
+  /// `saveObservation`
+  String get saveObservation;
+
+  /// `noObservations`
+  String get noObservations;
+
+  /// `alertsTitle`
+  String get alertsTitle;
+
+  /// `alertsNone`
+  String get alertsNone;
+
+  /// `acknowledgeButton`
+  String get acknowledgeButton;
+
+  /// `reviewButton`
+  String get reviewButton;
+
+  /// `alertActivityNote`
+  String get alertActivityNote;
+
+  /// `familyEditTitle`
+  String get familyEditTitle;
+
+  /// `familyNameLabel`
+  String get familyNameLabel;
+
+  /// `familyRelationshipLabel`
+  String get familyRelationshipLabel;
+
+  /// `familyPhotoLabel`
+  String get familyPhotoLabel;
+
+  /// `addPhotoButton`
+  String get addPhotoButton;
+
+  /// `changePhotoButton`
+  String get changePhotoButton;
+
+  /// `removePhotoButton`
+  String get removePhotoButton;
+
+  /// `saveFamilyMember`
+  String get saveFamilyMember;
+
+  /// `deleteFamilyMember`
+  String get deleteFamilyMember;
+
+  /// `deleteFamilyMemberTitle`
+  String get deleteFamilyMemberTitle;
+
+  /// `deleteFamilyMemberBody`
+  String get deleteFamilyMemberBody;
+
+  /// `deleteButton`
+  String get deleteButton;
+
+  /// `cancelButton`
+  String get cancelButton;
+
+  /// `familyNameRequired`
+  String get familyNameRequired;
+
+  /// `consentPatientCheckbox`
+  String get consentPatientCheckbox;
+
+  /// `consentPicturedCheckbox`
+  String get consentPicturedCheckbox;
+
+  /// `consentRequired`
+  String get consentRequired;
+
+  /// `photoOptionalNote`
+  String get photoOptionalNote;
+
+  /// `familySaved`
+  String get familySaved;
+
+  /// `familyDeleteError`
+  String get familyDeleteError;
+
+  /// `familyDeleted`
+  String get familyDeleted;
+
+  /// `photoSaveError`
+  String get photoSaveError;
+
+  /// `familySaveError`
+  String get familySaveError;
+
+  /// `chartActivityTitle`
+  String get chartActivityTitle;
+
+  /// `chartAccuracyTitle`
+  String get chartAccuracyTitle;
+
+  /// `last14Days`
+  String get last14Days;
+
+  /// `noSessionsInRange`
+  String get noSessionsInRange;
+
+  /// `engagementOutOf100`
+  String engagementOutOf100(int value);
+
+  /// `sessionsThisWeek`
+  String sessionsThisWeek(int count);
+
+  /// `doctorPatientNote`
+  String get doctorPatientNote;
+
+  /// `settingsGameQuestions`
+  String settingsGameQuestions(int count);
+
+  /// `patientModeExitHint`
+  String get patientModeExitHint;
+
+  /// `correctAnswerLabel`
+  String get correctAnswerLabel;
+
+  /// `sessionQuestionsValue`
+  String sessionQuestionsValue(int correct, int total);
+
+  /// `caregiverLockedNote`
+  String get caregiverLockedNote;
+
+  /// `observationSaved`
+  String get observationSaved;
+
+  /// `observationSaveError`
+  String get observationSaveError;
+
+  /// `alertAcknowledged`
+  String get alertAcknowledged;
+
+  /// `alertReviewed`
+  String get alertReviewed;
+
+  /// `familyEmpty`
+  String get familyEmpty;
+
+  /// `editFamilyMember`
+  String get editFamilyMember;
+
+  /// `musicOffNote`
+  String get musicOffNote;
+
+  /// `chartSessionsSummary`
+  String chartSessionsSummary(int count);
+
+  /// `noRecentSessions`
+  String get noRecentSessions;
+
+  /// `backToPatients`
+  String get backToPatients;
+
+  /// `caregiverSettingsNote`
+  String get caregiverSettingsNote;
+
+  /// `doctorChartsNote`
+  String get doctorChartsNote;
+
+  /// `primaryCaregiverLabel`
+  String primaryCaregiverLabel(String name);
+
+  /// `primaryDoctorLabel`
+  String primaryDoctorLabel(String name);
+
+  /// `musicEnabledDescription`
+  String get musicEnabledDescription;
+
+  /// `metricSessionsThisWeek`
+  String get metricSessionsThisWeek;
+
+  /// `decreaseQuestions`
+  String get decreaseQuestions;
+
+  /// `increaseQuestions`
+  String get increaseQuestions;
+
+  /// `familyNameWithRelationship`
+  String familyNameWithRelationship(String name, String relationship);
+
+  /// `observationMeta`
+  String observationMeta(String author, String role, String date);
+
+  /// `alertMeta`
+  String alertMeta(String state, String date);
+
+  /// `privacyConsentTitle`
+  String get privacyConsentTitle;
+
+  /// `privacyConsentBody`
+  String get privacyConsentBody;
+
+  /// `privacyConsentPointLocal`
+  String get privacyConsentPointLocal;
+
+  /// `privacyConsentPointPhotos`
+  String get privacyConsentPointPhotos;
+
+  /// `privacyConsentPointControl`
+  String get privacyConsentPointControl;
+
+  /// `privacyConsentAcknowledge`
+  String get privacyConsentAcknowledge;
+
+  /// `privacyConsentReview`
+  String get privacyConsentReview;
+
+  /// `consentWithdrawButton`
+  String get consentWithdrawButton;
+
+  /// `consentWithdrawTitle`
+  String get consentWithdrawTitle;
+
+  /// `consentWithdrawBody`
+  String get consentWithdrawBody;
+
+  /// `consentWithdrawConfirm`
+  String get consentWithdrawConfirm;
+
+  /// `backupPrivacyNote`
+  String get backupPrivacyNote;
+
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) async =>
+      lookupAppLocalizations(locale);
 
   @override
   bool isSupported(Locale locale) =>
@@ -529,16 +1010,11 @@ abstract class AppLocalizations {
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-  // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
   }
-
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'AppLocalizations.delegate failed to load unsupported locale "$locale".',
   );
 }

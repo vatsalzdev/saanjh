@@ -17,9 +17,20 @@ class SqliteSessionRepository implements SessionRepository {
     if (actor.isPatient && actor.patientId != session.patientId) {
       throw UnauthorizedDataAccessException('Patient access denied.');
     }
-    await _db
-        .into(_db.gameSessionRows)
-        .insertOnConflictUpdate(_companion(session));
+    // Authorize against the stored owner before upserting by caller ID.
+    final GameSessionRow? stored = await (_db.select(_db.gameSessionRows)
+          ..where(
+            (GameSessionRows table) => table.sessionId.equals(session.sessionId),
+          ))
+        .getSingleOrNull();
+    if (stored != null && stored.patientId != session.patientId) {
+      throw UnauthorizedDataAccessException('Session belongs to another patient.');
+    }
+    await _db.into(_db.gameSessionRows).insertOnConflictUpdate(
+          _companion(session).copyWith(
+            patientId: Value<String>(stored?.patientId ?? session.patientId),
+          ),
+        );
   }
 
   @override
@@ -44,10 +55,11 @@ class SqliteSessionRepository implements SessionRepository {
     DateTime? to,
   }) async* {
     await _auth.requirePatientAccess(patientId);
-    yield* _query(patientId, from: from, to: to).watch().map(
-      (List<GameSessionRow> rows) =>
-          rows.map((GameSessionRow row) => row.toModel()).toList(),
-    );
+    await for (final List<GameSessionRow> rows
+        in _query(patientId, from: from, to: to).watch()) {
+      await _auth.requirePatientAccess(patientId);
+      yield rows.map((GameSessionRow row) => row.toModel()).toList();
+    }
   }
 
   @override

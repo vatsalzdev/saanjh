@@ -478,17 +478,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you forget this PIN, you can reset it on this device. Resetting the PIN clears only the PIN and keeps care data and photos on this device. The old PIN cannot be recovered.';
 
   @override
-  String get pinForgot => 'Forgot PIN?';
+  String get pinForgot => 'Demo reset PIN';
 
   @override
-  String get pinResetTitle => 'Reset caregiver PIN?';
+  String get pinResetTitle => 'Prototype only';
 
   @override
   String get pinResetBody =>
-      'This will clear the current caregiver PIN on this device so you can choose a new one. Care data, notes, and photos will stay on this device. This reset only works on this device and cannot recover the old PIN.';
+      'This demo reset clears the PIN on this device so you can choose a new '
+      'one. A shipped app would require the device passcode or biometrics. Care '
+      'data, notes and photos stay here.';
 
   @override
-  String get pinResetAction => 'Reset PIN';
+  String get pinResetAction => 'Reset demo PIN';
 
   @override
   String get musicPlay => 'Play music';
