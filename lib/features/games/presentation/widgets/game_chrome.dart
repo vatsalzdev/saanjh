@@ -7,6 +7,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/features/games/domain/game_object.dart';
 import 'package:dementia_care/features/games/domain/round_feedback.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
+import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
 import 'package:dementia_care/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,7 +120,7 @@ class GamePageScaffold extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                     ],
-                    child,
+                    GameEntrance(child: child),
                     if (showHint && onHint != null) ...<Widget>[
                       const SizedBox(height: 22),
                       Align(

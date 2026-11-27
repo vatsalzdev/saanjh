@@ -3,58 +3,63 @@ import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/privacy/privacy_consent_service.dart';
 import 'package:dementia_care/core/security/pin_dialogs.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
+import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
+import 'package:dementia_care/l10n/generated/app_localizations.dart';
 import 'package:dementia_care/features/welcome/presentation/privacy_notice_sheet.dart';
-import 'package:dementia_care/features/welcome/presentation/widgets/role_card.dart';
+import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/demo_data_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// First screen. Three large, predictably placed role cards with one stable
+/// game-category colour each. All access checks and routes are unchanged.
 class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ThemeData theme = Theme.of(context);
+    final bool acknowledged = ref.watch(privacyNoticeAcknowledgedProvider);
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1040),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 28,
-              ),
+              padding: AppMetrics.screenPadding,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   const _WelcomeHeader(),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: AppMetrics.s6),
                   const DemoDataBanner(),
-                  const SizedBox(height: 28),
-                  if (!ref.watch(privacyNoticeAcknowledgedProvider)) ...<Widget>[
+                  const SizedBox(height: AppMetrics.s6),
+                  if (!acknowledged) ...<Widget>[
                     _PrivacyConsentCard(
                       onReview: () => showPrivacyNotice(context),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: AppMetrics.s6),
                   ],
-                  Text(
-                    context.l10n.chooseRoleTitle,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.chooseRoleSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.onSurfaceMuted,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      context.l10n.chooseRoleTitle,
+                      style: AppTypography.heading,
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: AppMetrics.s2),
+                  Text(
+                    context.l10n.chooseRoleSubtitle,
+                    style: AppTypography.label.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppMetrics.s6),
                   LayoutBuilder(
                     builder: (BuildContext context, BoxConstraints constraints) {
-                      const double gap = 16;
+                      const double gap = AppMetrics.s4;
                       final int columns = constraints.maxWidth >= 900
                           ? 3
                           : constraints.maxWidth >= 620
@@ -68,52 +73,44 @@ class WelcomeScreen extends ConsumerWidget {
                         children: <Widget>[
                           SizedBox(
                             width: cardWidth,
-                            child: RoleCard(
+                            child: GameTile(
                               key: const Key('role-patient'),
                               icon: Icons.spa_outlined,
                               title: context.l10n.patientRoleTitle,
                               description:
                                   context.l10n.patientRoleDescription,
-                              accentColor: AppColors.blushRose,
-                              semanticsLabel: context.l10n.roleCardSemantics(
-                                context.l10n.patientRoleTitle,
-                              ),
+                              color: AppColors.gameMemory,
                               onTap: () async {
-                                final acknowledged = ref.read(privacyNoticeAcknowledgedProvider);
-                                if (!acknowledged) {
+                                if (!ref.read(privacyNoticeAcknowledgedProvider)) {
                                   await showPrivacyNotice(context);
                                   return;
                                 }
                                 ref
                                     .read(sessionControllerProvider.notifier)
-                                    .enterPatientMode(patientId: samplePatientMeeraId);
+                                    .enterPatientMode(
+                                      patientId: samplePatientMeeraId,
+                                    );
                                 if (context.mounted) context.go('/patient');
                               },
                             ),
                           ),
                           SizedBox(
                             width: cardWidth,
-                            child: RoleCard(
+                            child: GameTile(
                               key: const Key('role-caregiver'),
                               icon: Icons.volunteer_activism_outlined,
                               title: context.l10n.caregiverRoleTitle,
                               description:
                                   context.l10n.caregiverRoleDescription,
-                              accentColor: AppColors.brightLavender,
-                              semanticsLabel: context.l10n.roleCardSemantics(
-                                context.l10n.caregiverRoleTitle,
-                              ),
+                              color: AppColors.gameMissing,
                               onTap: () async {
-                                final acknowledged = ref.read(privacyNoticeAcknowledgedProvider);
-                                if (!acknowledged) {
+                                if (!ref.read(privacyNoticeAcknowledgedProvider)) {
                                   await showPrivacyNotice(context);
                                   return;
                                 }
                                 final bool allowed =
                                     await ensureCaregiverAccess(context, ref);
-                                if (!context.mounted || !allowed) {
-                                  return;
-                                }
+                                if (!context.mounted || !allowed) return;
                                 ref
                                     .read(sessionControllerProvider.notifier)
                                     .signInCaregiver();
@@ -123,26 +120,20 @@ class WelcomeScreen extends ConsumerWidget {
                           ),
                           SizedBox(
                             width: cardWidth,
-                            child: RoleCard(
+                            child: GameTile(
                               key: const Key('role-doctor'),
                               icon: Icons.medical_services_outlined,
                               title: context.l10n.doctorRoleTitle,
                               description: context.l10n.doctorRoleDescription,
-                              accentColor: AppColors.sunshineChampagne,
-                              semanticsLabel: context.l10n.roleCardSemantics(
-                                context.l10n.doctorRoleTitle,
-                              ),
+                              color: AppColors.gameWho,
                               onTap: () async {
-                                final acknowledged = ref.read(privacyNoticeAcknowledgedProvider);
-                                if (!acknowledged) {
+                                if (!ref.read(privacyNoticeAcknowledgedProvider)) {
                                   await showPrivacyNotice(context);
                                   return;
                                 }
                                 final bool allowed =
                                     await ensureCaregiverAccess(context, ref);
-                                if (!context.mounted || !allowed) {
-                                  return;
-                                }
+                                if (!context.mounted || !allowed) return;
                                 ref
                                     .read(sessionControllerProvider.notifier)
                                     .signInDoctor();
@@ -154,23 +145,23 @@ class WelcomeScreen extends ConsumerWidget {
                       );
                     },
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: AppMetrics.s8),
                   Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
+                    spacing: AppMetrics.s3,
+                    runSpacing: AppMetrics.s2,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      TextButton.icon(
+                      SecondaryButton(
+                        label: context.l10n.openPrivacyNotice,
+                        icon: Icons.privacy_tip_outlined,
                         onPressed: () => showPrivacyNotice(context),
-                        icon: const Icon(Icons.privacy_tip_outlined),
-                        label: Text(context.l10n.openPrivacyNotice),
                       ),
                       Text(
                         context.l10n.versionLabel(
                           context.l10n.appVersionNumber,
                         ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceMuted,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -190,58 +181,50 @@ class _WelcomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+    final Widget mark = Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        color: AppColors.supportLavender,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.local_florist_outlined,
+        color: AppColors.textPrimary,
+        size: 44,
+      ),
+    );
+    final Widget words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(context.l10n.appTitle, style: AppTypography.display),
+        ),
+        const SizedBox(height: AppMetrics.s2),
+        Text(
+          context.l10n.appTagline,
+          style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+        ),
+      ],
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final Widget mark = Container(
-          width: 76,
-          height: 76,
-          decoration: const BoxDecoration(
-            color: AppColors.brightLavender,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.local_florist_outlined,
-            color: AppColors.deepBerry,
-            size: 40,
-          ),
-        );
-        final Widget words = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(
-                context.l10n.appTitle,
-                style: theme.textTheme.displayLarge,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.appTagline,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: AppColors.onSurfaceMuted,
-              ),
-            ),
-          ],
-        );
-
         if (constraints.maxWidth < 560) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               mark,
-              const SizedBox(height: 18),
+              const SizedBox(height: AppMetrics.s4),
               words,
             ],
           );
         }
         return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             mark,
-            const SizedBox(width: 22),
+            const SizedBox(width: AppMetrics.s6),
             Expanded(child: words),
           ],
         );
@@ -250,7 +233,6 @@ class _WelcomeHeader extends StatelessWidget {
   }
 }
 
-
 class _PrivacyConsentCard extends StatelessWidget {
   const _PrivacyConsentCard({required this.onReview});
 
@@ -258,39 +240,41 @@ class _PrivacyConsentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final l10n = context.l10n;
-    return Card(
-      key: const Key('privacy-consent-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                const Icon(Icons.privacy_tip_outlined, color: AppColors.deepBerry),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(l10n.privacyConsentTitle, style: theme.textTheme.titleLarge),
+    final AppLocalizations l10n = context.l10n;
+    return BigCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.privacy_tip_outlined,
+                size: 32,
+                color: AppColors.primary500,
+              ),
+              const SizedBox(width: AppMetrics.s3),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.privacyConsentTitle, style: AppTypography.title),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.privacyConsentBody, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 12),
-            _ConsentPoint(text: l10n.privacyConsentPointLocal),
-            _ConsentPoint(text: l10n.privacyConsentPointPhotos),
-            _ConsentPoint(text: l10n.privacyConsentPointControl),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              key: const Key('privacy-consent-review'),
-              onPressed: onReview,
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: Text(l10n.privacyConsentReview),
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppMetrics.s3),
+          Text(l10n.privacyConsentBody, style: AppTypography.body),
+          const SizedBox(height: AppMetrics.s3),
+          _ConsentPoint(text: l10n.privacyConsentPointLocal),
+          _ConsentPoint(text: l10n.privacyConsentPointPhotos),
+          _ConsentPoint(text: l10n.privacyConsentPointControl),
+          const SizedBox(height: AppMetrics.s4),
+          PrimaryButton(
+            key: const Key('privacy-consent-review'),
+            label: l10n.privacyConsentReview,
+            icon: Icons.arrow_forward_rounded,
+            onPressed: onReview,
+          ),
+        ],
       ),
     );
   }
@@ -298,21 +282,26 @@ class _PrivacyConsentCard extends StatelessWidget {
 
 class _ConsentPoint extends StatelessWidget {
   const _ConsentPoint({required this.text});
+
   final String text;
+
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppMetrics.s2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.check_circle_outline, size: 18, color: AppColors.deepBerry),
+            child: Icon(
+              Icons.check_circle_outline,
+              size: 26,
+              color: AppColors.primary500,
+            ),
           ),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+          const SizedBox(width: AppMetrics.s2),
+          Expanded(child: Text(text, style: AppTypography.label)),
         ],
       ),
     );
