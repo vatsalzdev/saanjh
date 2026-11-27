@@ -1,0 +1,69 @@
+name: dementia_care
+description: "Saanjh Care — calm cognitive-engagement activities for people living with dementia, with caregiver and doctor review."
+publish_to: "none"
+version: 0.2.0+2
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Material 3 widgets. Flutter 3.50 moved Material out of the framework.
+  material_ui: ^1.11.1
+
+  # State, navigation and local preferences.
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  shared_preferences: ^2.5.6
+
+  # Dates, numbers and IDs.
+  intl: ^0.20.3
+  uuid: ^4.6.0
+  crypto: ^3.0.6
+
+  # Local SQLite database and filesystem paths.
+  drift: ^2.28.0
+  sqlite3_flutter_libs: ^0.5.39
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # Charts, audio, speech, photos, connectivity and PIN storage.
+  fl_chart: ^1.1.1
+  just_audio: ^0.10.5
+  flutter_tts: ^4.2.3
+  image_picker: ^1.2.0
+  connectivity_plus: ^7.0.0
+  flutter_secure_storage: ^9.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.28.0
+  build_runner: ^2.7.1
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+  assets:
+    - assets/images/objects/
+    - assets/images/family/
+    - assets/licenses/
+    - assets/audio/
+
+  fonts:
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700

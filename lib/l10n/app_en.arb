@@ -1,0 +1,504 @@
+{
+  "@@locale": "en",
+  "appTitle": "Saanjh Care",
+  "appTagline": "Gentle activities, shared moments",
+  "demoDataLabel": "Demo data",
+  "demoDataBannerTitle": "Demo data is on",
+  "demoDataBannerBody": "No real patient information is shown. Demo family portraits are illustrations, not real people.",
+  "privacyNoticeTitle": "Privacy notice",
+  "privacyNoticeBody": "This app keeps information on this device so you can use gentle activities and review activity.\n\nWhat is stored: the patient name you use in the app, game activity, care notes, settings, and family photos you choose to add.\n\nFamily photos: a photo is only saved when the patient or their legal guardian agrees, and the person in the photo agrees. You can remove a photo, remove a family member, or withdraw photo consent at any time.\n\nCaregiver PIN: the PIN protects caregiver and doctor areas on this device. If you forget the PIN, you can reset it on this device. Resetting the PIN does not delete care data or photos.\n\nActivity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.\n\nThis is a demonstration build. Legal requirements such as the India DPDP Act or HIPAA must be reviewed before real-world use.",
+  "closeButton": "Close",
+  "backButton": "Back",
+  "backToWelcome": "Back to welcome",
+  "continueButton": "Continue",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionNumber": "0.2.0",
+  "licensesLabel": "Licences and credits",
+  "notClinicalDisclaimer": "Activity indicators only. This app does not diagnose or measure memory clinically.",
+  "loadingLabel": "Loading…",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "retryButton": "Try again",
+  "pageNotFoundTitle": "This page is not here",
+  "pageNotFoundBody": "Let us go back to the welcome screen.",
+  "chooseRoleTitle": "Choose a role to preview",
+  "chooseRoleSubtitle": "This is a demo role switcher. In everyday use, a caregiver starts Patient Mode.",
+  "patientRoleTitle": "Patient mode",
+  "patientRoleDescription": "A simple, quiet space for playing games.",
+  "caregiverRoleTitle": "Caregiver",
+  "caregiverRoleDescription": "Family, settings and activity at a glance.",
+  "doctorRoleTitle": "Doctor",
+  "doctorRoleDescription": "Assigned patients and activity summaries.",
+  "openPrivacyNotice": "Read the privacy notice",
+  "roleCardSemantics": "Open {role}",
+  "@roleCardSemantics": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "patientGreeting": "Hello, {name}",
+  "@patientGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patientEncouragingMessage": "It is lovely to see you. Take your time and enjoy yourself.",
+  "patientBeginTitle": "A place to begin",
+  "patientMoreActivitiesTitle": "More gentle activities",
+  "patientMoreActivitiesSubtitle": "Choose something else whenever you like.",
+  "openButton": "Open",
+  "startPlaying": "Start playing",
+  "homeButton": "Home",
+  "musicTitle": "Music",
+  "caregiverTitle": "Caregiver",
+  "caregiverPatientsTitle": "Your patients",
+  "caregiverPatientCount": "{count, plural, =1{1 patient} other{{count} patients}}",
+  "@caregiverPatientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientAge": "Age {age}",
+  "@patientAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "familyMemberCount": "{count, plural, =1{1 family member} other{{count} family members}}",
+  "@familyMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastActivityLabel": "Last activity: {date}",
+  "@lastActivityLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noActivityYet": "No activity yet",
+  "syncStatusTitle": "Sync status",
+  "syncStatusSample": "Demo data — stored on this device only",
+  "caregiverPreviewNote": "Only patients assigned to this caregiver are shown.",
+  "doctorTitle": "Doctor",
+  "doctorPatientsTitle": "Assigned patients",
+  "assignedPatientCount": "{count, plural, =1{1 assigned patient} other{{count} assigned patients}}",
+  "@assignedPatientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorPreviewNote": "Only patients assigned to this doctor are shown. Activity indicators are not clinical assessments.",
+  "gameMemoryRecallTitle": "Remember and Recall",
+  "gameMemoryRecallDescription": "Look at a few things, then answer a gentle question.",
+  "gameWhoIsThisTitle": "Who Is This?",
+  "gameWhoIsThisDescription": "See a familiar face and choose who it is.",
+  "gameWhatsMissingTitle": "What’s Missing?",
+  "gameWhatsMissingDescription": "Notice which familiar thing has gone.",
+  "gameWhereDoesItBelongTitle": "Where Does It Belong?",
+  "gameWhereDoesItBelongDescription": "Guide each thing to its cosy home.",
+  "gameMemoryRecallShort": "Remember",
+  "gameWhoIsThisShort": "Who is this?",
+  "gameWhatsMissingShort": "What’s missing?",
+  "gameWhereDoesItBelongShort": "Where does it belong?",
+  "difficultyEasy": "Easy",
+  "difficultyMedium": "Medium",
+  "difficultyAdvanced": "Advanced",
+  "observationTimeLabel": "Observation time: {seconds} seconds",
+  "@observationTimeLabel": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "stillModeTitle": "Still mode",
+  "stillModeDescription": "Keeps the sorting game still, with no falling motion.",
+  "takeYourTime": "Take your time.",
+  "relationshipMother": "Mother",
+  "relationshipFather": "Father",
+  "relationshipSon": "Son",
+  "relationshipDaughter": "Daughter",
+  "relationshipSpouse": "Spouse",
+  "relationshipSibling": "Sibling",
+  "relationshipGrandchild": "Grandchild",
+  "relationshipFriend": "Friend",
+  "relationshipOther": "Other",
+  "categoryKitchen": "Kitchen",
+  "categoryBathroom": "Bathroom",
+  "categoryBedroom": "Bedroom",
+  "categoryLivingRoom": "Living room",
+  "categoryClothing": "Clothing",
+  "categoryFruit": "Fruit",
+  "categoryVegetable": "Vegetable",
+  "categoryAnimal": "Animal",
+  "categoryGarden": "Garden and outdoors",
+  "metricResponseAccuracy": "Response accuracy",
+  "metricAssistanceRate": "Assistance rate",
+  "metricCompletionRate": "Completion rate",
+  "metricEngagementIndicator": "Engagement indicator",
+  "metricExplanationEngagement": "A 0–100 indicator built from sessions in the last 7 days and completion rate. It reflects game activity only.",
+  "noDataYet": "No activity data yet",
+  "completionCompleted": "Completed",
+  "completionExitedEarly": "Took a break",
+  "completionAbandoned": "Left without finishing",
+  "alertNoActivityTitle": "No recent game activity",
+  "alertReducedActivityTitle": "Less activity than usual",
+  "alertIncreasedAssistanceTitle": "More help than usual",
+  "alertStateNew": "New",
+  "alertStateAcknowledged": "Acknowledged",
+  "alertStateReviewed": "Reviewed",
+  "roleCaregiver": "Caregiver",
+  "roleDoctor": "Doctor",
+  "addFamilyMember": "Add a family member",
+  "familyDisplayModeTitle": "How should we ask?",
+  "familyDisplayModeRelationship": "Ask with relationship",
+  "familyDisplayModeName": "Ask with name",
+  "activeFamilyMember": "Shown in games",
+  "hiddenFamilyMember": "Hidden from games",
+  "photoConsentRecorded": "Consent recorded on {date} by {name}",
+  "@photoConsentRecorded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pinIncorrect": "That PIN did not match. Please try again.",
+  "pinIncorrectRemaining": "That PIN did not match. {count, plural, =1{1 attempt left.} other{{count} attempts left.}}",
+  "@pinIncorrectRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pinLocked": "Too many incorrect attempts. Please wait a few minutes and try again.",
+  "pinStorageError": "The caregiver PIN could not be saved. Please try again.",
+  "pinCheckError": "The PIN cannot be checked right now. Please try again.",
+  "pinSaveError": "The caregiver PIN could not be saved. Please try again.",
+  "pinFourDigits": "Please use exactly four digits.",
+  "pinLabel": "PIN",
+  "pinSetTitle": "Set a caregiver PIN",
+  "pinSetBody": "Choose four digits. You will need this PIN to leave Patient Mode or open caregiver and doctor areas.",
+  "pinConfirmTitle": "Enter the same PIN again",
+  "pinConfirmBody": "Enter the same four digits to confirm.",
+  "pinSave": "Save PIN",
+  "pinEnterTitle": "Caregiver PIN",
+  "pinEnterBody": "Enter the caregiver PIN to continue.",
+  "pinRecoveryNote": "If you forget this PIN, you can reset it on this device. Resetting the PIN clears only the PIN and keeps care data and photos on this device. The old PIN cannot be recovered.",
+  "pinForgot": "Forgot PIN?",
+  "pinResetTitle": "Reset caregiver PIN?",
+  "pinResetBody": "This will clear the current caregiver PIN on this device so you can choose a new one. Care data, notes, and photos will stay on this device. This reset only works on this device and cannot recover the old PIN.",
+  "pinResetAction": "Reset PIN",
+  "musicPlay": "Play music",
+  "musicPause": "Pause music",
+  "musicVolume": "Volume",
+  "instructionMemoryRecallObserve": "Look carefully and remember these things.",
+  "instructionMemoryRecallQuestion": "Which one did you see?",
+  "instructionWhoIsThis": "Who is this?",
+  "instructionWhatsMissing": "What is missing?",
+  "instructionSorting": "Where does this belong?",
+  "feedbackTryAgain": "Let’s try again.",
+  "feedbackCorrect": "That’s right. Well done.",
+  "feedbackAssisted": "Here it is. Let’s look together.",
+  "feedbackPause": "Take all the time you need.",
+  "gameSaveError": "We could not save this session. Please try again.",
+  "speechUnavailable": "The spoken instructions are not available right now. The words are still here to read.",
+  "hintButton": "A little hint",
+  "replayInstructions": "Hear the instructions again",
+  "readyButton": "I’m ready",
+  "sessionSummaryTitle": "A lovely session",
+  "sessionSummaryBody": "You did really well today. Thank you for spending this time with us.",
+  "objectTawa": "Tawa",
+  "objectLota": "Lota",
+  "objectThali": "Thali",
+  "objectChaiCup": "Chai cup",
+  "objectSpoon": "Spoon",
+  "objectPot": "Pot",
+  "objectKettle": "Kettle",
+  "objectBowl": "Bowl",
+  "objectToothbrush": "Toothbrush",
+  "objectSoap": "Soap",
+  "objectBathtub": "Bathtub",
+  "objectShower": "Shower",
+  "objectMirror": "Mirror",
+  "objectComb": "Comb",
+  "objectBed": "Bed",
+  "objectLamp": "Lamp",
+  "objectAlarmClock": "Alarm clock",
+  "objectWindow": "Window",
+  "objectDoor": "Door",
+  "objectTelevision": "Television",
+  "objectChair": "Chair",
+  "objectBook": "Book",
+  "objectTelephone": "Telephone",
+  "objectShirt": "Shirt",
+  "objectSaree": "Saree",
+  "objectKurta": "Kurta",
+  "objectShoe": "Shoe",
+  "objectSandal": "Sandal",
+  "objectScarf": "Scarf",
+  "objectHandbag": "Handbag",
+  "objectApple": "Apple",
+  "objectBanana": "Banana",
+  "objectMango": "Mango",
+  "objectOrange": "Orange",
+  "objectGrapes": "Grapes",
+  "objectWatermelon": "Watermelon",
+  "objectTomato": "Tomato",
+  "objectBrinjal": "Brinjal",
+  "objectCarrot": "Carrot",
+  "objectCorn": "Corn",
+  "objectPotato": "Potato",
+  "objectCat": "Cat",
+  "objectDog": "Dog",
+  "objectCow": "Cow",
+  "objectElephant": "Elephant",
+  "objectParrot": "Parrot",
+  "objectFish": "Fish",
+  "objectFlower": "Flower",
+  "objectTree": "Tree",
+  "objectDiya": "Diya",
+  "objectHandFan": "Hand fan",
+  "objectUmbrella": "Umbrella",
+  "objectBicycle": "Bicycle",
+  "questionProgress": "Question {current} of {total}",
+  "@questionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextButton": "Next",
+  "finishButton": "Finish",
+  "finishNowButton": "Finish for now",
+  "keepPlayingButton": "Keep playing",
+  "leaveGameTitle": "Finish for now?",
+  "leaveGameBody": "You can come back to this game whenever you like.",
+  "gameUnavailableTitle": "This game needs a family photo",
+  "gameUnavailableBody": "Ask your caregiver to add a consented family photo.",
+  "gameNoQuestionsTitle": "This game is not ready",
+  "gameNoQuestionsBody": "Ask your caregiver to check the game settings.",
+  "musicTrackMorning": "Morning raag",
+  "musicTrackEvening": "Evening calm",
+  "musicTrackGarden": "Garden breeze",
+  "musicNowPlaying": "Playing: {track}",
+  "@musicNowPlaying": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "musicChooseTrack": "Choose music",
+  "musicStartError": "Music could not start. The games still work.",
+  "musicControlError": "Music could not change right now. The games still work.",
+  "caregiverAreaButton": "Caregiver",
+  "pinSetupTitle": "Set a caregiver PIN",
+  "pinMismatch": "The two PINs did not match.",
+  "pinChangeButton": "Change caregiver PIN",
+  "pinVerifyTitle": "Caregiver PIN",
+  "unlockButton": "Unlock",
+  "caregiverPatientNotFound": "This patient is not available.",
+  "overviewTitle": "Overview",
+  "activityTitle": "Recent activity",
+  "settingsTitle": "Game settings",
+  "saveButton": "Save",
+  "settingsSaved": "Settings saved.",
+  "settingsSaveError": "The settings could not be saved. Please try again.",
+  "familySectionTitle": "Family",
+  "observationsTitle": "Care notes",
+  "addObservation": "Add a note",
+  "observationHint": "A short note for the care team",
+  "saveObservation": "Save note",
+  "noObservations": "No notes yet",
+  "alertsTitle": "Alerts",
+  "alertsNone": "No alerts",
+  "acknowledgeButton": "Acknowledge",
+  "reviewButton": "Mark reviewed",
+  "alertActivityNote": "Based on game activity only.",
+  "familyEditTitle": "Family member",
+  "familyNameLabel": "Name",
+  "familyRelationshipLabel": "Relationship",
+  "familyPhotoLabel": "Photo",
+  "addPhotoButton": "Add photo",
+  "changePhotoButton": "Change photo",
+  "removePhotoButton": "Remove photo",
+  "saveFamilyMember": "Save family member",
+  "deleteFamilyMember": "Delete family member",
+  "deleteFamilyMemberTitle": "Delete this family member?",
+  "deleteFamilyMemberBody": "Their photo and details will be removed from this device.",
+  "deleteButton": "Delete",
+  "cancelButton": "Cancel",
+  "familyNameRequired": "Please enter a name.",
+  "consentPatientCheckbox": "The patient or their legal guardian agrees to this photo being used.",
+  "consentPicturedCheckbox": "The person in the photo agrees to it being used.",
+  "consentRequired": "Both consent confirmations are needed to use a photo.",
+  "photoOptionalNote": "A photo is optional. Consent is required before a photo can be shown in games.",
+  "familySaved": "Family member saved.",
+  "familyDeleteError": "The family member could not be removed. Please try again.",
+  "familyDeleted": "Family member deleted.",
+  "photoSaveError": "That photo could not be saved here. Please try again.",
+  "familySaveError": "The family member could not be saved. Please try again.",
+  "chartActivityTitle": "Sessions per day",
+  "chartAccuracyTitle": "Response accuracy by day",
+  "last14Days": "Last 14 days",
+  "noSessionsInRange": "No sessions in this period.",
+  "engagementOutOf100": "{value} out of 100",
+  "@engagementOutOf100": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsThisWeek": "{count, plural, =1{1 session this week} other{{count} sessions this week}}",
+  "@sessionsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorPatientNote": "Activity review only. Not a clinical assessment.",
+  "settingsGameQuestions": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@settingsGameQuestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientModeExitHint": "A caregiver PIN is needed to leave this mode.",
+  "correctAnswerLabel": "This one",
+  "sessionQuestionsValue": "{correct} of {total} first try",
+  "@sessionQuestionsValue": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "caregiverLockedNote": "Only a caregiver can open the caregiver area.",
+  "observationSaved": "Note saved.",
+  "observationSaveError": "The note could not be saved. Please try again.",
+  "alertAcknowledged": "Alert acknowledged.",
+  "alertReviewed": "Alert marked reviewed.",
+  "familyEmpty": "No family members have been added yet.",
+  "editFamilyMember": "Edit family member",
+  "musicOffNote": "Music has been turned off in game settings.",
+  "chartSessionsSummary": "{count, plural, =1{1 session in the last 14 days} other{{count} sessions in the last 14 days}}",
+  "@chartSessionsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRecentSessions": "No sessions yet.",
+  "backToPatients": "Back to patients",
+  "caregiverSettingsNote": "Changes apply the next time a game starts.",
+  "doctorChartsNote": "These charts describe game activity only.",
+  "primaryCaregiverLabel": "Caregiver: {name}",
+  "@primaryCaregiverLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "primaryDoctorLabel": "Doctor: {name}",
+  "@primaryDoctorLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicEnabledDescription": "Play gentle music during activities.",
+  "metricSessionsThisWeek": "Sessions this week",
+  "decreaseQuestions": "One fewer question",
+  "increaseQuestions": "One more question",
+  "familyNameWithRelationship": "{name} · {relationship}",
+  "@familyNameWithRelationship": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "observationMeta": "{author} · {role} · {date}",
+  "@observationMeta": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alertMeta": "{state} · {date}",
+  "@alertMeta": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyConsentTitle": "Privacy and data use",
+  "privacyConsentBody": "Before using Saanjh Care, please read and agree to how information is used on this device.",
+  "privacyConsentPointLocal": "Information stays on this device in this demo build. There is no cloud account or cloud sync.",
+  "privacyConsentPointPhotos": "Family photos are optional. A photo is saved only when required consent is recorded.",
+  "privacyConsentPointControl": "You can review this notice, remove photos, or reset the caregiver PIN on this device.",
+  "privacyConsentAcknowledge": "I understand and agree",
+  "privacyConsentReview": "Review privacy and consent",
+  "consentWithdrawButton": "Withdraw photo consent",
+  "consentWithdrawTitle": "Withdraw photo consent?",
+  "consentWithdrawBody": "The photo will be removed from this device and will no longer appear in games. The family member details can stay.",
+  "consentWithdrawConfirm": "Withdraw and remove photo",
+  "backupPrivacyNote": "Local data and photos stay in app storage on this device. Android backup for this demo app is disabled to avoid copying private care data outside the app."
+}
