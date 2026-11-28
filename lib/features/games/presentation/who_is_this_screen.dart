@@ -21,6 +21,7 @@ import 'package:dementia_care/features/games/presentation/memory_recall_screen.d
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_chrome.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
+import 'package:dementia_care/features/profile/application/family_generator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +45,10 @@ class WhoIsThisScreen extends ConsumerWidget {
       data: (List<FamilyMember> data) => WhoIsThisGame(
         patientId: patientId,
         settings: settings,
-        members: data,
+        members: FamilyGenerator.padWithFriends(
+          patientId: patientId,
+          members: data,
+        ),
       ),
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -250,7 +254,7 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
       showHint: _round?.showHint ?? false,
       onHint: _hint,
       child: GameRoundGlow(
-        active: feedback != null && feedback.message != FeedbackMessage.none,
+        active: feedback?.message == FeedbackMessage.wellDone,
         color: AppColors.gameWho,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -312,9 +316,11 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
     FamilyRound round,
   ) {
     final bool revealed = feedback?.isRevealed ?? false;
-    final bool highlighted = revealed && feedback!.correctOptionId == option.id;
-    final bool disabled = revealed
-        ? feedback!.correctOptionId != option.id
+    final bool correct = feedback?.correctOptionId == option.id;
+    final bool resolved = revealed || feedback?.message == FeedbackMessage.wellDone;
+    final bool highlighted = correct && resolved;
+    final bool disabled = resolved
+        ? !correct
         : (feedback?.disabledOptionIds.contains(option.id) ?? false);
     final String label = round.mode == FamilyDisplayMode.name
         ? option.personName
@@ -325,6 +331,7 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
       disabled: disabled,
       highlighted: highlighted,
       correctLabel: context.l10n.correctAnswerLabel,
+      highlightColor: AppColors.gameWho,
       onTap: () => _choose(option),
     );
   }
@@ -339,31 +346,47 @@ class _FamilyPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? storagePath = member.photoStoragePath;
-    final ImageProvider? provider = storagePath != null
-        ? FileImage(File(storagePath))
-        : (member.photoAssetPath != null
-              ? AssetImage(member.photoAssetPath!)
-              : null);
+    final String? assetPath = member.photoAssetPath;
+    final String? requestedPath = storagePath ?? assetPath;
+    Widget placeholder(BuildContext context, Object error, StackTrace? stack) {
+      return const ExcludeSemantics(
+        child: Icon(
+          Icons.person_outline_rounded,
+          size: 72,
+          color: AppColors.textSecondary,
+        ),
+      );
+    }
+
+    Widget photo = placeholder(context, '', null);
+    if (requestedPath != null) {
+      photo = storagePath != null
+          ? Image.file(
+              File(storagePath),
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: placeholder,
+            )
+          : Image.asset(
+              assetPath!,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: placeholder,
+            );
+    }
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.brightLavender,
+        color: AppColors.bgSunken,
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.outlineVariant, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: provider == null
-          ? const ExcludeSemantics(
-              child: Icon(Icons.person_outline_rounded, size: 72),
-            )
-          : Image(
-              image: provider,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ExcludeSemantics(
-                child: Icon(Icons.person_outline_rounded, size: 72),
-              ),
-            ),
+      child: ClipOval(child: photo),
     );
   }
 }

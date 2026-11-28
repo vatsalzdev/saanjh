@@ -16,21 +16,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTagline => 'Gentle activities, shared moments';
 
   @override
-  String get demoDataLabel => 'Demo data';
-
-  @override
-  String get demoDataBannerTitle => 'Demo data is on';
-
-  @override
-  String get demoDataBannerBody =>
-      'No real patient information is shown. Demo family portraits are illustrations, not real people.';
-
-  @override
   String get privacyNoticeTitle => 'Privacy notice';
 
   @override
   String get privacyNoticeBody =>
-      'This app keeps information on this device so you can use gentle activities and review activity.\n\nWhat is stored: the patient name you use in the app, game activity, care notes, settings, and family photos you choose to add.\n\nFamily photos: a photo is only saved when the patient or their legal guardian agrees, and the person in the photo agrees. You can remove a photo, remove a family member, or withdraw photo consent at any time.\n\nCaregiver PIN: the PIN protects caregiver and doctor areas on this device. If you forget the PIN, you can reset it on this device. Resetting the PIN does not delete care data or photos.\n\nActivity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.\n\nThis is a demonstration build. Legal requirements such as the India DPDP Act or HIPAA must be reviewed before real-world use.';
+      'This app keeps your information on this device so you can enjoy gentle activities whenever you like.\n\nWhat is stored: your name, game activity, your daily mood check-in, settings, and family photos you choose to add. Nothing is sent to a server.\n\nFamily photos: a photo is only saved with your consent and the consent of the person pictured. You can remove a photo or a family member at any time.\n\nStreaks and activity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.';
 
   @override
   String get closeButton => 'Close';
@@ -63,10 +53,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingLabel => 'Loading…';
 
   @override
-  String get errorGeneric => 'Something went wrong. Please try again.';
+  String get errorGeneric => 'Something got in the way. Let\'s begin again.';
 
   @override
-  String get retryButton => 'Try again';
+  String get retryButton => 'Start again';
 
   @override
   String get pageNotFoundTitle => 'This page is not here';
@@ -75,11 +65,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageNotFoundBody => 'Let us go back to the welcome screen.';
 
   @override
-  String get chooseRoleTitle => 'Choose a role to preview';
+  String get chooseRoleTitle => 'Welcome to Saanjh Care';
 
   @override
   String get chooseRoleSubtitle =>
-      'This is a demo role switcher. In everyday use, a caregiver starts Patient Mode.';
+      'A caregiver starts Patient Mode before sharing the app.';
 
   @override
   String get patientRoleTitle => 'Patient mode';
@@ -127,6 +117,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get patientEncouragingMessage =>
       'It is lovely to see you. Take your time and enjoy yourself.';
+
+  @override
+  String get dailyCheckInTitle => 'Daily check-in';
+
+  @override
+  String dailyCheckInGreeting(String greeting, String name, String date) {
+    return '$greeting, $name. Today is $date.';
+  }
+
+  @override
+  String get moodHappy => 'Happy';
+
+  @override
+  String get moodOkay => 'Okay';
+
+  @override
+  String get moodSad => 'Sad';
+
+  @override
+  String get moodSaved => 'Thank you. Your mood is saved on this device.';
 
   @override
   String get patientBeginTitle => 'A place to begin';
@@ -195,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncStatusTitle => 'Sync status';
 
   @override
-  String get syncStatusSample => 'Demo data — stored on this device only';
+  String get syncStatusSample => 'Stored on this device only';
 
   @override
   String get caregiverPreviewNote =>
@@ -251,6 +261,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Guide each thing to its cosy home.';
 
   @override
+  String get gameOddOneOutTitle => 'Odd One Out';
+
+  @override
+  String get gameOddOneOutDescription =>
+      'Find the picture that is a little different.';
+
+  @override
+  String gameOddOneOutOption(int value) {
+    return 'Option $value';
+  }
+
+  @override
+  String get gameOddOneOutDifferent => 'slightly turned';
+
+  @override
   String get gameMemoryRecallShort => 'Remember';
 
   @override
@@ -261,6 +286,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameWhereDoesItBelongShort => 'Where does it belong?';
+
+  @override
+  String get gameOddOneOutShort => 'Odd one out';
+
+  @override
+  String get memoryLaneTitle => 'Memory Lane';
+
+  @override
+  String get memoryLaneDescription =>
+      'Look through familiar places and things, at your own pace.';
+
+  @override
+  String get reminiscenceIntro => 'Take your time. Swipe when you feel ready.';
+
+  @override
+  String get reminiscenceOldCinema => 'Old Cinema';
+
+  @override
+  String get reminiscenceClassicCar => 'Classic Car';
+
+  @override
+  String get reminiscenceGarden => 'Beautiful Garden';
+
+  @override
+  String get reminiscenceFood => 'Traditional Food';
+
+  @override
+  String reminiscencePage(int current, int total) {
+    return 'Picture $current of $total';
+  }
 
   @override
   String get difficultyEasy => 'Easy';
@@ -300,6 +355,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relationshipSpouse => 'Spouse';
+
+  @override
+  String get relationshipWife => 'Wife';
+
+  @override
+  String get relationshipHusband => 'Husband';
+
+  @override
+  String get relationshipBrother => 'Brother';
+
+  @override
+  String get relationshipSister => 'Sister';
 
   @override
   String get relationshipSibling => 'Sibling';
@@ -416,7 +483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pinIncorrect => 'That PIN did not match. Please try again.';
+  String get pinIncorrect => 'That PIN did not match. Let\'s begin again.';
 
   @override
   String pinIncorrectRemaining(int count) {
@@ -430,20 +497,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pinLocked =>
-      'Too many incorrect attempts. Please wait a few minutes and try again.';
+  String get pinLocked => 'Let\'s pause a few minutes, then begin again.';
 
   @override
   String get pinStorageError =>
-      'The caregiver PIN could not be saved. Please try again.';
+      'The caregiver PIN could not be saved. Let\'s begin again.';
 
   @override
   String get pinCheckError =>
-      'The PIN cannot be checked right now. Please try again.';
+      'The PIN cannot be checked right now. Let\'s begin again.';
 
   @override
   String get pinSaveError =>
-      'The caregiver PIN could not be saved. Please try again.';
+      'The caregiver PIN could not be saved. Let\'s begin again.';
 
   @override
   String get pinFourDigits => 'Please use exactly four digits.';
@@ -478,17 +544,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you forget this PIN, you can reset it on this device. Resetting the PIN clears only the PIN and keeps care data and photos on this device. The old PIN cannot be recovered.';
 
   @override
-  String get pinForgot => 'Demo reset PIN';
+  String get pinForgot => 'Forgot PIN?';
 
   @override
-  String get pinResetTitle => 'Prototype only';
+  String get pinResetTitle => 'Reset this PIN?';
 
   @override
   String get pinResetBody =>
-      'This demo reset clears the PIN on this device so you can choose a new one. A shipped app would require the device passcode or biometrics. Care data, notes and photos stay here.';
+      'Resetting the PIN clears only the PIN on this device. Care data, notes and photos stay here. The old PIN cannot be recovered.';
 
   @override
-  String get pinResetAction => 'Reset demo PIN';
+  String get pinResetAction => 'Reset PIN';
 
   @override
   String get musicPlay => 'Play music';
@@ -516,10 +582,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instructionSorting => 'Where does this belong?';
 
   @override
-  String get feedbackTryAgain => 'Let’s try again.';
+  String get instructionOddOneOut =>
+      'Tap the picture that looks a little different.';
 
   @override
-  String get feedbackCorrect => 'That’s right. Well done.';
+  String get feedbackTryAgain => 'Let’s look at this one.';
+
+  @override
+  String get feedbackCorrect => 'This one. Let’s keep going.';
 
   @override
   String get feedbackAssisted => 'Here it is. Let’s look together.';
@@ -529,7 +599,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameSaveError =>
-      'We could not save this session. Please try again.';
+      'We could not save this session. Let\'s begin again.';
 
   @override
   String get speechUnavailable =>
@@ -735,11 +805,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can come back to this game whenever you like.';
 
   @override
-  String get gameUnavailableTitle => 'This game needs a family photo';
+  String get gameUnavailableTitle => 'More photos needed';
 
   @override
-  String get gameUnavailableBody =>
-      'Ask your caregiver to add a consented family photo.';
+  String get gameUnavailableBody => 'We need more photos to play this game!';
 
   @override
   String get gameNoQuestionsTitle => 'This game is not ready';
@@ -810,7 +879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSaveError =>
-      'The settings could not be saved. Please try again.';
+      'The settings could not be saved. Let\'s begin again.';
 
   @override
   String get familySectionTitle => 'Family';
@@ -909,18 +978,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyDeleteError =>
-      'The family member could not be removed. Please try again.';
+      'The family member could not be removed. Let\'s begin again.';
 
   @override
   String get familyDeleted => 'Family member deleted.';
 
   @override
   String get photoSaveError =>
-      'That photo could not be saved here. Please try again.';
+      'That photo could not be saved here. Let\'s begin again.';
 
   @override
   String get familySaveError =>
-      'The family member could not be saved. Please try again.';
+      'The family member could not be saved. Let\'s begin again.';
 
   @override
   String get chartActivityTitle => 'Sessions per day';
@@ -970,7 +1039,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A caregiver PIN is needed to leave this mode.';
 
   @override
-  String get correctAnswerLabel => 'This one';
+  String get correctAnswerLabel => 'This one. Let’s keep going.';
 
   @override
   String sessionQuestionsValue(int correct, int total) {
@@ -986,7 +1055,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get observationSaveError =>
-      'The note could not be saved. Please try again.';
+      'The note could not be saved. Let\'s begin again.';
 
   @override
   String get alertAcknowledged => 'Alert acknowledged.';
@@ -1073,7 +1142,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyConsentPointLocal =>
-      'Information stays on this device in this demo build. There is no cloud account or cloud sync.';
+      'Information stays on this device. There is no cloud account or cloud sync.';
 
   @override
   String get privacyConsentPointPhotos =>
@@ -1104,5 +1173,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPrivacyNote =>
-      'Local data and photos stay in app storage on this device. Android backup for this demo app is disabled to avoid copying private care data outside the app.';
+      'Local data and photos stay in app storage on this device. Android backup is disabled so private care data is not copied outside the app.';
+
+  @override
+  String streakLabel(int count) {
+    return '$count Day Streak!';
+  }
+
+  @override
+  String get playTodayPrompt => 'Play a game today to keep your streak going!';
+
+  @override
+  String get todaysProgress => 'Today\'s Progress';
+
+  @override
+  String get gamesToday => 'Games today';
+
+  @override
+  String get averageScore => 'Score';
+
+  @override
+  String get versusYesterday => 'vs yesterday';
+
+  @override
+  String get exportData => 'Export data';
+
+  @override
+  String get noPlayYet => 'No games yet';
+
+  @override
+  String get activityCalendarTitle => 'My activity calendar';
+
+  @override
+  String activityCalendarPlayed(String date) {
+    return 'Played on $date';
+  }
+
+  @override
+  String activityCalendarNoPlay(String date) {
+    return 'No games on $date';
+  }
+
+  @override
+  String get activityCalendarLegendPlayed => 'Played';
+
+  @override
+  String get activityCalendarLegendNoPlay => 'No games';
+
+  @override
+  String get todaysStats => 'Today’s Stats';
+
+  @override
+  String get weeksStats => 'This Week’s Stats';
+
+  @override
+  String get gamesPlayed => 'Games played';
+
+  @override
+  String accuracyPercent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get onboardingTitle => 'Welcome to Saanjh';
+
+  @override
+  String get onboardingSubtitle =>
+      'Tell us a little about you. Everything stays on this device.';
+
+  @override
+  String get onboardingNameLabel => 'Your first name';
+
+  @override
+  String get onboardingNameHint => 'For example, Meera';
+
+  @override
+  String get onboardingNameError => 'Please enter your first name.';
+
+  @override
+  String get onboardingAgeLabel => 'Your age';
+
+  @override
+  String get onboardingAgeHint => 'For example, 72';
+
+  @override
+  String get onboardingAgeError => 'Please enter an age between 5 and 110.';
+
+  @override
+  String get onboardingGenderLabel => 'Gender';
+
+  @override
+  String get onboardingPrivacyNote =>
+      'We never ask for your phone, email, location or diagnosis.';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderOther => 'Other';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileEditTitle => 'Edit profile';
+
+  @override
+  String get profileEditButton => 'Edit profile';
+
+  @override
+  String get profileDeleteButton => 'Delete profile';
+
+  @override
+  String get profileDeleteConfirmTitle => 'Are you sure?';
+
+  @override
+  String get profileDeleteConfirmBody => 'This will delete all progress';
+
+  @override
+  String get profileFamilyTitle => 'Your family';
+
+  @override
+  String profileGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navGames => 'Games';
+
+  @override
+  String get navMemories => 'Memories';
+
+  @override
+  String get navMe => 'Me';
+
+  @override
+  String get nextPicture => 'Next picture';
+
+  @override
+  String get playTodaysGame => 'Play today’s game';
+
+  @override
+  String get profileKeep => 'Keep my profile';
 }

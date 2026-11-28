@@ -2,24 +2,14 @@ import 'package:dementia_care/core/auth/app_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Patient Mode is the only mode, so the controller has nothing to switch.
 class SessionController extends Notifier<AppSession> {
   @override
-  AppSession build() => const AppSession.signedOut();
+  AppSession build() => const AppSession();
 
-  void enterPatientMode({String? patientId}) {
-    state = AppSession.patient(patientId: patientId);
-  }
-
-  void signInCaregiver() {
-    state = const AppSession.caregiver();
-  }
-
-  void signInDoctor() {
-    state = const AppSession.doctor();
-  }
-
-  void signOut() {
-    state = const AppSession.signedOut();
+  /// Null sends the router back to onboarding; a new profile id opens home.
+  void setPatientId(String? patientId) {
+    state = AppSession(patientId: patientId);
   }
 }
 

@@ -67,6 +67,7 @@ in-game chrome.
 |---|---|---|---|---|
 | display | 36sp | 1.25 | 600 | `lib/core/theme/app_typography.dart` |
 | heading | 28sp | 1.3 | 600 | same |
+| h3 | 28sp | 1.3 | 600 | same (alias used for large captions) |
 | title | 24sp | 1.3 | 500 | same |
 | body | 20sp | 1.5 | 400 | same (minimum body size) |
 | label | 18sp | 1.4 | 500 | same |
@@ -107,7 +108,6 @@ action, infinite loops.
 | PrimaryButton / SecondaryButton / DestructiveButton | `lib/shared/design/buttons.dart` |
 | BigCard / GameTile / StatCard / EmptyState | `lib/shared/design/cards.dart` |
 | AppScaffold / AppAppBar / showConfirmSheet | `lib/shared/design/shell.dart` |
-| DemoBanner / DemoBannerLocalized | `lib/shared/design/demo_banner.dart` |
 | Barrel export | `lib/shared/design/design.dart` |
 
 Every interactive component exports a semantics label. Focus order follows
@@ -120,8 +120,9 @@ The theme tokens are the single source of truth and are consumed by every
 existing screen through `AppTheme.light()`, `AppColors` and `AppTypography`.
 Legacy colour aliases remain in `app_colors.dart` so the rollout does not
 require a 219-site rename that cannot be compile-verified in this snapshot.
-Screens that need bespoke layout use the design components directly; the old
-`demo_data_banner.dart` is a thin wrapper over `DemoBanner`.
+Screens that need bespoke layout use the design components directly. The demo
+banner was removed in the patient-only build; no clinical or demo framing sits
+above the immersive home.
 
 ## Release build
 

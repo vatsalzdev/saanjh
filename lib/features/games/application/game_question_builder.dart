@@ -92,6 +92,7 @@ abstract final class GameQuestionBuilder {
     Random? random,
   }) {
     final Random rng = random ?? Random();
+    const int maxOptionCount = 4;
     final List<FamilyMember> valid = members
         .where(
           (FamilyMember member) => member.isActive && member.canShowPhoto,
@@ -100,6 +101,7 @@ abstract final class GameQuestionBuilder {
     if (valid.length < 2) {
       return const <FamilyRound>[];
     }
+    final int optionCount = min(maxOptionCount, valid.length);
 
     final Map<Relationship, int> relationshipCounts =
         <Relationship, int>{};
@@ -120,7 +122,6 @@ abstract final class GameQuestionBuilder {
     final int targetCount = min(questionCount, order.length * 2);
     for (int i = 0; i < targetCount; i += 1) {
       final FamilyMember target = order[i % order.length];
-      final int optionCount = difficulty.memoryChoiceCount;
       final List<FamilyOption> options = _familyOptions(
         target: target,
         all: valid,
@@ -128,7 +129,7 @@ abstract final class GameQuestionBuilder {
         optionCount: optionCount,
         random: rng,
       );
-      if (options.length < 2) {
+      if (options.length != optionCount) {
         continue;
       }
       final FamilyOption correct = options.firstWhere(

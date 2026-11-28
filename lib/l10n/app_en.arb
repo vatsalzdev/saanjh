@@ -2,11 +2,8 @@
   "@@locale": "en",
   "appTitle": "Saanjh Care",
   "appTagline": "Gentle activities, shared moments",
-  "demoDataLabel": "Demo data",
-  "demoDataBannerTitle": "Demo data is on",
-  "demoDataBannerBody": "No real patient information is shown. Demo family portraits are illustrations, not real people.",
   "privacyNoticeTitle": "Privacy notice",
-  "privacyNoticeBody": "This app keeps information on this device so you can use gentle activities and review activity.\n\nWhat is stored: the patient name you use in the app, game activity, care notes, settings, and family photos you choose to add.\n\nFamily photos: a photo is only saved when the patient or their legal guardian agrees, and the person in the photo agrees. You can remove a photo, remove a family member, or withdraw photo consent at any time.\n\nCaregiver PIN: the PIN protects caregiver and doctor areas on this device. If you forget the PIN, you can reset it on this device. Resetting the PIN does not delete care data or photos.\n\nActivity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.\n\nThis is a demonstration build. Legal requirements such as the India DPDP Act or HIPAA must be reviewed before real-world use.",
+  "privacyNoticeBody": "This app keeps your information on this device so you can enjoy gentle activities whenever you like.\n\nWhat is stored: your name, game activity, your daily mood check-in, settings, and family photos you choose to add. Nothing is sent to a server.\n\nFamily photos: a photo is only saved with your consent and the consent of the person pictured. You can remove a photo or a family member at any time.\n\nStreaks and activity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.",
   "closeButton": "Close",
   "backButton": "Back",
   "backToWelcome": "Back to welcome",
@@ -23,12 +20,12 @@
   "licensesLabel": "Licences and credits",
   "notClinicalDisclaimer": "Activity indicators only. This app does not diagnose or measure memory clinically.",
   "loadingLabel": "Loading…",
-  "errorGeneric": "Something went wrong. Please try again.",
-  "retryButton": "Try again",
+  "errorGeneric": "Something got in the way. Let's begin again.",
+  "retryButton": "Start again",
   "pageNotFoundTitle": "This page is not here",
   "pageNotFoundBody": "Let us go back to the welcome screen.",
-  "chooseRoleTitle": "Choose a role to preview",
-  "chooseRoleSubtitle": "This is a demo role switcher. In everyday use, a caregiver starts Patient Mode.",
+  "chooseRoleTitle": "Welcome to Saanjh Care",
+  "chooseRoleSubtitle": "A caregiver starts Patient Mode before sharing the app.",
   "patientRoleTitle": "Patient mode",
   "patientRoleDescription": "A simple, quiet space for playing games.",
   "caregiverRoleTitle": "Caregiver",
@@ -56,6 +53,19 @@
     }
   },
   "patientEncouragingMessage": "It is lovely to see you. Take your time and enjoy yourself.",
+  "dailyCheckInTitle": "Daily check-in",
+  "dailyCheckInGreeting": "{greeting}, {name}. Today is {date}.",
+  "@dailyCheckInGreeting": {
+    "placeholders": {
+      "greeting": { "type": "String" },
+      "name": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "moodHappy": "Happy",
+  "moodOkay": "Okay",
+  "moodSad": "Sad",
+  "moodSaved": "Thank you. Your mood is saved on this device.",
   "patientBeginTitle": "A place to begin",
   "patientMoreActivitiesTitle": "More gentle activities",
   "patientMoreActivitiesSubtitle": "Choose something else whenever you like.",
@@ -99,7 +109,7 @@
   },
   "noActivityYet": "No activity yet",
   "syncStatusTitle": "Sync status",
-  "syncStatusSample": "Demo data — stored on this device only",
+  "syncStatusSample": "Stored on this device only",
   "caregiverPreviewNote": "Only patients assigned to this caregiver are shown.",
   "doctorTitle": "Doctor",
   "doctorPatientsTitle": "Assigned patients",
@@ -120,10 +130,34 @@
   "gameWhatsMissingDescription": "Notice which familiar thing has gone.",
   "gameWhereDoesItBelongTitle": "Where Does It Belong?",
   "gameWhereDoesItBelongDescription": "Guide each thing to its cosy home.",
+  "gameOddOneOutTitle": "Odd One Out",
+  "gameOddOneOutDescription": "Find the picture that is a little different.",
+  "gameOddOneOutOption": "Option {value}",
+  "@gameOddOneOutOption": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "gameOddOneOutDifferent": "slightly turned",
   "gameMemoryRecallShort": "Remember",
   "gameWhoIsThisShort": "Who is this?",
   "gameWhatsMissingShort": "What’s missing?",
   "gameWhereDoesItBelongShort": "Where does it belong?",
+  "gameOddOneOutShort": "Odd one out",
+  "memoryLaneTitle": "Memory Lane",
+  "memoryLaneDescription": "Look through familiar places and things, at your own pace.",
+  "reminiscenceIntro": "Take your time. Swipe when you feel ready.",
+  "reminiscenceOldCinema": "Old Cinema",
+  "reminiscenceClassicCar": "Classic Car",
+  "reminiscenceGarden": "Beautiful Garden",
+  "reminiscenceFood": "Traditional Food",
+  "reminiscencePage": "Picture {current} of {total}",
+  "@reminiscencePage": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
   "difficultyEasy": "Easy",
   "difficultyMedium": "Medium",
   "difficultyAdvanced": "Advanced",
@@ -143,6 +177,10 @@
   "relationshipSon": "Son",
   "relationshipDaughter": "Daughter",
   "relationshipSpouse": "Spouse",
+  "relationshipWife": "Wife",
+  "relationshipHusband": "Husband",
+  "relationshipBrother": "Brother",
+  "relationshipSister": "Sister",
   "relationshipSibling": "Sibling",
   "relationshipGrandchild": "Grandchild",
   "relationshipFriend": "Friend",
@@ -190,7 +228,7 @@
       }
     }
   },
-  "pinIncorrect": "That PIN did not match. Please try again.",
+  "pinIncorrect": "That PIN did not match. Let's begin again.",
   "pinIncorrectRemaining": "That PIN did not match. {count, plural, =1{1 attempt left.} other{{count} attempts left.}}",
   "@pinIncorrectRemaining": {
     "placeholders": {
@@ -199,10 +237,10 @@
       }
     }
   },
-  "pinLocked": "Too many incorrect attempts. Please wait a few minutes and try again.",
-  "pinStorageError": "The caregiver PIN could not be saved. Please try again.",
-  "pinCheckError": "The PIN cannot be checked right now. Please try again.",
-  "pinSaveError": "The caregiver PIN could not be saved. Please try again.",
+  "pinLocked": "Let's pause a few minutes, then begin again.",
+  "pinStorageError": "The caregiver PIN could not be saved. Let's begin again.",
+  "pinCheckError": "The PIN cannot be checked right now. Let's begin again.",
+  "pinSaveError": "The caregiver PIN could not be saved. Let's begin again.",
   "pinFourDigits": "Please use exactly four digits.",
   "pinLabel": "PIN",
   "pinSetTitle": "Set a caregiver PIN",
@@ -213,10 +251,10 @@
   "pinEnterTitle": "Caregiver PIN",
   "pinEnterBody": "Enter the caregiver PIN to continue.",
   "pinRecoveryNote": "If you forget this PIN, you can reset it on this device. Resetting the PIN clears only the PIN and keeps care data and photos on this device. The old PIN cannot be recovered.",
-  "pinForgot": "Demo reset PIN",
-  "pinResetTitle": "Prototype only",
-  "pinResetBody": "This demo reset clears the PIN on this device so you can choose a new one. A shipped app would require the device passcode or biometrics. Care data, notes and photos stay here.",
-  "pinResetAction": "Reset demo PIN",
+  "pinForgot": "Forgot PIN?",
+  "pinResetTitle": "Reset this PIN?",
+  "pinResetBody": "Resetting the PIN clears only the PIN on this device. Care data, notes and photos stay here. The old PIN cannot be recovered.",
+  "pinResetAction": "Reset PIN",
   "musicPlay": "Play music",
   "musicPause": "Pause music",
   "musicVolume": "Volume",
@@ -225,11 +263,12 @@
   "instructionWhoIsThis": "Who is this?",
   "instructionWhatsMissing": "What is missing?",
   "instructionSorting": "Where does this belong?",
-  "feedbackTryAgain": "Let’s try again.",
-  "feedbackCorrect": "That’s right. Well done.",
+  "instructionOddOneOut": "Tap the picture that looks a little different.",
+  "feedbackTryAgain": "Let’s look at this one.",
+  "feedbackCorrect": "This one. Let’s keep going.",
   "feedbackAssisted": "Here it is. Let’s look together.",
   "feedbackPause": "Take all the time you need.",
-  "gameSaveError": "We could not save this session. Please try again.",
+  "gameSaveError": "We could not save this session. Let's begin again.",
   "speechUnavailable": "The spoken instructions are not available right now. The words are still here to read.",
   "hintButton": "A little hint",
   "replayInstructions": "Hear the instructions again",
@@ -306,8 +345,8 @@
   "keepPlayingButton": "Keep playing",
   "leaveGameTitle": "Finish for now?",
   "leaveGameBody": "You can come back to this game whenever you like.",
-  "gameUnavailableTitle": "This game needs a family photo",
-  "gameUnavailableBody": "Ask your caregiver to add a consented family photo.",
+  "gameUnavailableTitle": "More photos needed",
+  "gameUnavailableBody": "We need more photos to play this game!",
   "gameNoQuestionsTitle": "This game is not ready",
   "gameNoQuestionsBody": "Ask your caregiver to check the game settings.",
   "musicTrackMorning": "Morning raag",
@@ -336,7 +375,7 @@
   "settingsTitle": "Game settings",
   "saveButton": "Save",
   "settingsSaved": "Settings saved.",
-  "settingsSaveError": "The settings could not be saved. Please try again.",
+  "settingsSaveError": "The settings could not be saved. Let's begin again.",
   "familySectionTitle": "Family",
   "observationsTitle": "Care notes",
   "addObservation": "Add a note",
@@ -367,10 +406,10 @@
   "consentRequired": "Both consent confirmations are needed to use a photo.",
   "photoOptionalNote": "A photo is optional. Consent is required before a photo can be shown in games.",
   "familySaved": "Family member saved.",
-  "familyDeleteError": "The family member could not be removed. Please try again.",
+  "familyDeleteError": "The family member could not be removed. Let's begin again.",
   "familyDeleted": "Family member deleted.",
-  "photoSaveError": "That photo could not be saved here. Please try again.",
-  "familySaveError": "The family member could not be saved. Please try again.",
+  "photoSaveError": "That photo could not be saved here. Let's begin again.",
+  "familySaveError": "The family member could not be saved. Let's begin again.",
   "chartActivityTitle": "Sessions per day",
   "chartAccuracyTitle": "Response accuracy by day",
   "last14Days": "Last 14 days",
@@ -401,7 +440,7 @@
     }
   },
   "patientModeExitHint": "A caregiver PIN is needed to leave this mode.",
-  "correctAnswerLabel": "This one",
+  "correctAnswerLabel": "This one. Let’s keep going.",
   "sessionQuestionsValue": "{correct} of {total} first try",
   "@sessionQuestionsValue": {
     "placeholders": {
@@ -415,7 +454,7 @@
   },
   "caregiverLockedNote": "Only a caregiver can open the caregiver area.",
   "observationSaved": "Note saved.",
-  "observationSaveError": "The note could not be saved. Please try again.",
+  "observationSaveError": "The note could not be saved. Let's begin again.",
   "alertAcknowledged": "Alert acknowledged.",
   "alertReviewed": "Alert marked reviewed.",
   "familyEmpty": "No family members have been added yet.",
@@ -491,7 +530,7 @@
   },
   "privacyConsentTitle": "Privacy and data use",
   "privacyConsentBody": "Before using Saanjh Care, please read and agree to how information is used on this device.",
-  "privacyConsentPointLocal": "Information stays on this device in this demo build. There is no cloud account or cloud sync.",
+  "privacyConsentPointLocal": "Information stays on this device. There is no cloud account or cloud sync.",
   "privacyConsentPointPhotos": "Family photos are optional. A photo is saved only when required consent is recorded.",
   "privacyConsentPointControl": "You can review this notice, remove photos, or reset the caregiver PIN on this device.",
   "privacyConsentAcknowledge": "I understand and agree",
@@ -500,5 +539,77 @@
   "consentWithdrawTitle": "Withdraw photo consent?",
   "consentWithdrawBody": "The photo will be removed from this device and will no longer appear in games. The family member details can stay.",
   "consentWithdrawConfirm": "Withdraw and remove photo",
-  "backupPrivacyNote": "Local data and photos stay in app storage on this device. Android backup for this demo app is disabled to avoid copying private care data outside the app."
+  "backupPrivacyNote": "Local data and photos stay in app storage on this device. Android backup is disabled so private care data is not copied outside the app.",
+  "streakLabel": "{count} Day Streak!",
+  "@streakLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playTodayPrompt": "Play a game today to keep your streak going!",
+  "todaysProgress": "Today's Progress",
+  "gamesToday": "Games today",
+  "averageScore": "Score",
+  "versusYesterday": "vs yesterday",
+  "exportData": "Export data",
+  "noPlayYet": "No games yet",
+  "activityCalendarTitle": "My activity calendar",
+  "activityCalendarPlayed": "Played on {date}",
+  "@activityCalendarPlayed": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "activityCalendarNoPlay": "No games on {date}",
+  "@activityCalendarNoPlay": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "activityCalendarLegendPlayed": "Played",
+  "activityCalendarLegendNoPlay": "No games",
+  "todaysStats": "Today’s Stats",
+  "weeksStats": "This Week’s Stats",
+  "gamesPlayed": "Games played",
+  "accuracyPercent": "{value}%",
+  "@accuracyPercent": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "onboardingTitle": "Welcome to Saanjh",
+  "onboardingSubtitle": "Tell us a little about you. Everything stays on this device.",
+  "onboardingNameLabel": "Your first name",
+  "onboardingNameHint": "For example, Meera",
+  "onboardingNameError": "Please enter your first name.",
+  "onboardingAgeLabel": "Your age",
+  "onboardingAgeHint": "For example, 72",
+  "onboardingAgeError": "Please enter an age between 5 and 110.",
+  "onboardingGenderLabel": "Gender",
+  "onboardingPrivacyNote": "We never ask for your phone, email, location or diagnosis.",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "profileTitle": "Profile",
+  "profileEditTitle": "Edit profile",
+  "profileEditButton": "Edit profile",
+  "profileDeleteButton": "Delete profile",
+  "profileDeleteConfirmTitle": "Are you sure?",
+  "profileDeleteConfirmBody": "This will delete all progress",
+  "profileFamilyTitle": "Your family",
+  "profileGreeting": "Hello, {name}",
+  "@profileGreeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "navHome": "Home",
+  "navGames": "Games",
+  "navMemories": "Memories",
+  "navMe": "Me",
+  "nextPicture": "Next picture",
+  "playTodaysGame": "Play today’s game",
+  "profileKeep": "Keep my profile"
 }

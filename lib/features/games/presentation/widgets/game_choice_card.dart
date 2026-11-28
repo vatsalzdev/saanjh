@@ -1,9 +1,11 @@
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_motion.dart';
+import 'package:dementia_care/shared/design/images.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A large, forgiving answer target. There is no red "wrong" state: missed
-/// options simply become quiet and unavailable.
+/// A large, forgiving answer target. A slip only fades; the answer glows with
+/// a check. There is no red, no X and no buzzer anywhere in the game.
 class GameChoiceCard extends StatelessWidget {
   const GameChoiceCard({
     super.key,
@@ -13,8 +15,10 @@ class GameChoiceCard extends StatelessWidget {
     this.disabled = false,
     this.highlighted = false,
     this.imageSize = 96,
+    this.imageBackgroundColor = AppColors.sunk,
     this.correctLabel,
     this.interactive = true,
+    this.highlightColor = AppColors.primary,
   });
 
   final String label;
@@ -23,25 +27,23 @@ class GameChoiceCard extends StatelessWidget {
   final bool disabled;
   final bool highlighted;
   final double imageSize;
+  final Color imageBackgroundColor;
   final String? correctLabel;
   final bool interactive;
+  final Color highlightColor;
 
-  static final Tween<double> _tween = Tween<double>(begin: 0, end: 1);
-
-  static double _pulseScale(double value) => value < 0.35
-      ? 1 + 0.06 * (value / 0.35)
-      : 1.06 - 0.06 * ((value - 0.35) / 0.65);
+  /// Two gentle peaks across one 2.4s pass; no flashing.
+  static double _glow(double value) {
+    final double phase = (value * 2) % 1;
+    return phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+  }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final BorderRadius radius = BorderRadius.circular(22);
-    final Color background = highlighted
-        ? AppColors.brightLavender
-        : theme.colorScheme.surfaceContainerLow;
-    final Color border = highlighted
-        ? AppColors.accent500
-        : AppColors.outlineVariant;
+    final BorderRadius radius = BorderRadius.circular(AppMetrics.cardRadius);
+    final bool faded = disabled && !highlighted;
+    final bool reduced = MotionScope.reducedOf(context);
 
     Widget card = Semantics(
       button: interactive,
@@ -53,34 +55,31 @@ class GameChoiceCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: AppMotion.of(context, AppMotion.fast),
         curve: AppMotion.curveOf(context, AppMotion.transition),
+        constraints: const BoxConstraints(minHeight: 120),
         decoration: BoxDecoration(
           borderRadius: radius,
-          boxShadow: highlighted
-              ? <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.accent500.withValues(alpha: 0.32),
-                    blurRadius: 18,
-                    spreadRadius: 2,
-                  ),
-                ]
-              : const <BoxShadow>[],
+          boxShadow: faded
+              ? const <BoxShadow>[]
+              : AppMetrics.blockShadow(AppColors.line),
         ),
         child: Opacity(
-          opacity: disabled && !highlighted ? 0.5 : 1,
+          opacity: faded ? 0.4 : 1,
           child: Material(
-            color: background,
+            color: AppColors.surface,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: radius,
-              side: BorderSide(color: border, width: highlighted ? 3 : 1.5),
+              side: highlighted
+                  ? const BorderSide(color: AppColors.success, width: 4)
+                  : const BorderSide(color: AppColors.line),
             ),
             child: InkWell(
               onTap: !interactive || disabled ? null : onTap,
               borderRadius: radius,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 18,
+                  horizontal: AppMetrics.space2,
+                  vertical: AppMetrics.space2,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -88,42 +87,51 @@ class GameChoiceCard extends StatelessWidget {
                   children: <Widget>[
                     if (imageAssetPath != null) ...<Widget>[
                       ExcludeSemantics(
-                        child: Image.asset(
-                          imageAssetPath!,
-                          width: imageSize,
-                          height: imageSize,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.medium,
+                        child: Container(
+                          width: imageSize + AppMetrics.space3,
+                          height: imageSize + AppMetrics.space3,
+                          decoration: BoxDecoration(
+                            color: imageBackgroundColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Image.asset(
+                              imageAssetPath!,
+                              width: imageSize,
+                              height: imageSize,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.medium,
+                              errorBuilder: imageLoadFallback,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppMetrics.space2),
                     ],
                     Text(
                       label,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: disabled && !highlighted
-                            ? AppColors.onSurfaceMuted
-                            : AppColors.deepBerry,
+                        color: faded ? AppColors.ink2 : AppColors.ink,
                       ),
                     ),
                     if (highlighted) ...<Widget>[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppMetrics.space1),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           const Icon(
-                            Icons.visibility_outlined,
+                            Icons.check_circle_rounded,
                             size: 20,
-                            color: AppColors.royalPlum,
+                            color: AppColors.successEdge,
                           ),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
                               correctLabel ?? '',
                               style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppColors.royalPlum,
+                                color: AppColors.successEdge,
                               ),
                             ),
                           ),
@@ -141,11 +149,27 @@ class GameChoiceCard extends StatelessWidget {
 
     if (highlighted) {
       card = TweenAnimationBuilder<double>(
-        tween: _tween,
-        duration: AppMotion.of(context, AppMotion.slow),
-        curve: AppMotion.curveOf(context, AppMotion.entrance),
-        builder: (BuildContext context, double value, Widget? child) =>
-            Transform.scale(scale: _pulseScale(value), child: child),
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: AppMotion.of(context, const Duration(milliseconds: 2400)),
+        curve: AppMotion.curveOf(context, AppMotion.transition),
+        builder: (BuildContext context, double value, Widget? child) {
+          final double strength = reduced ? 1 : _glow(value);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.success.withValues(
+                    alpha: 0.12 + 0.2 * strength,
+                  ),
+                  blurRadius: 18,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: child,
+          );
+        },
         child: card,
       );
     }
@@ -169,12 +193,8 @@ class GameChoiceGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        const double gap = 14;
-        final int columns = constraints.maxWidth >= 760
-            ? maxColumns
-            : constraints.maxWidth >= 520
-            ? 2
-            : 2;
+        const double gap = AppMetrics.space2;
+        final int columns = constraints.maxWidth >= 760 ? maxColumns : 2;
         final int effective = columns.clamp(1, children.length);
         final double width =
             (constraints.maxWidth - gap * (effective - 1)) / effective;

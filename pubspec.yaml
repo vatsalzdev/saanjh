@@ -37,6 +37,8 @@ dependencies:
   flutter_tts: ^4.2.3
   image_picker: ^1.2.0
   flutter_secure_storage: ^9.2.4
+  share_plus: ^12.0.2
+  google_fonts: ^9.0.0
 
 dev_dependencies:
   flutter_test:
@@ -52,17 +54,8 @@ flutter:
   assets:
     - assets/images/objects/
     - assets/images/family/
+    - assets/images/reminiscence/
     - assets/licenses/
     - assets/audio/
-
-  fonts:
-    - family: NotoSans
-      fonts:
-        - asset: assets/fonts/NotoSans-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/NotoSans-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/NotoSans-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/NotoSans-Bold.ttf
-          weight: 700
+    # google_fonts resolves these by filename; no HTTP fetch at runtime.
+    - assets/fonts/

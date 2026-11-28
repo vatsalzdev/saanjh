@@ -24,101 +24,68 @@ double contrast(Color foreground, Color background) {
 }
 
 void main() {
-  const Map<String, List<Color>> textPairs = <String, List<Color>>{
-    'text.primary on bg.base': <Color>[
-      AppColors.textPrimary,
-      AppColors.bgBase,
-    ],
-    'text.primary on bg.raised': <Color>[
-      AppColors.textPrimary,
-      AppColors.bgRaised,
-    ],
-    'text.primary on bg.sunken': <Color>[
-      AppColors.textPrimary,
-      AppColors.bgSunken,
-    ],
-    'text.primary on primary.100': <Color>[
-      AppColors.textPrimary,
-      AppColors.primary100,
-    ],
-    'text.primary on accent.100': <Color>[
-      AppColors.textPrimary,
-      AppColors.accent100,
-    ],
-    'text.primary on support.sage': <Color>[
-      AppColors.textPrimary,
-      AppColors.supportSage,
-    ],
-    'text.primary on support.lavender': <Color>[
-      AppColors.textPrimary,
-      AppColors.supportLavender,
-    ],
-    'text.secondary on bg.base': <Color>[
-      AppColors.textSecondary,
-      AppColors.bgBase,
-    ],
-    'text.secondary on bg.raised': <Color>[
-      AppColors.textSecondary,
-      AppColors.bgRaised,
-    ],
-    'text.secondary on bg.sunken': <Color>[
-      AppColors.textSecondary,
-      AppColors.bgSunken,
-    ],
-    'text.inverse on primary.500': <Color>[
-      AppColors.textInverse,
-      AppColors.primary500,
-    ],
-    'text.inverse on primary.600': <Color>[
-      AppColors.textInverse,
-      AppColors.primary600,
-    ],
-    'text.inverse on accent.500': <Color>[
-      AppColors.textInverse,
-      AppColors.accent500,
-    ],
-    'text.inverse on success.500': <Color>[
-      AppColors.textInverse,
-      AppColors.success500,
-    ],
-    'text.inverse on warning.500': <Color>[
-      AppColors.textInverse,
-      AppColors.warning500,
-    ],
-    'text.inverse on danger.500': <Color>[
-      AppColors.textInverse,
-      AppColors.danger500,
-    ],
-    'text.inverse on text.primary': <Color>[
-      AppColors.textInverse,
-      AppColors.textPrimary,
-    ],
+  const Map<String, List<Color>> bodyPairs = <String, List<Color>>{
+    'ink on bg': <Color>[AppColors.ink, AppColors.bg],
+    'ink on surface': <Color>[AppColors.ink, AppColors.surface],
+    'ink on sunk': <Color>[AppColors.ink, AppColors.sunk],
+    'ink on secondary': <Color>[AppColors.ink, AppColors.secondary],
+    'ink on memory': <Color>[AppColors.ink, AppColors.gameMemory],
+    'ink on missing': <Color>[AppColors.ink, AppColors.gameMissing],
+    'ink on sorting': <Color>[AppColors.ink, AppColors.gameSorting],
+    'ink on who': <Color>[AppColors.ink, AppColors.gameWho],
+    'ink on odd one out': <Color>[AppColors.ink, AppColors.gameOddOneOut],
+    'ink-2 on bg': <Color>[AppColors.ink2, AppColors.bg],
+    'ink-2 on surface': <Color>[AppColors.ink2, AppColors.surface],
   };
 
-  test('every text pair meets WCAG AA 4.5:1', () {
-    textPairs.forEach((String name, List<Color> pair) {
+  const Map<String, List<Color>> largeLabelPairs = <String, List<Color>>{
+    'on-primary on primary': <Color>[AppColors.onPrimary, AppColors.primary],
+    'on-primary on danger': <Color>[AppColors.onPrimary, AppColors.danger],
+    'ink on secondary': <Color>[AppColors.ink, AppColors.secondary],
+    'ink on success': <Color>[AppColors.ink, AppColors.success],
+    'ink on warning': <Color>[AppColors.ink, AppColors.warning],
+  };
+
+  test('every body text pair meets WCAG AA 4.5:1', () {
+    bodyPairs.forEach((String name, List<Color> pair) {
       expect(
         contrast(pair.first, pair.last),
         greaterThanOrEqualTo(4.5),
-        reason: '$name is ${contrast(pair.first, pair.last).toStringAsFixed(2)}:1',
+        reason:
+            '$name is ${contrast(pair.first, pair.last).toStringAsFixed(2)}:1',
       );
     });
   });
 
-  test('no pure black or pure white text token', () {
-    expect(AppColors.textPrimary, isNot(const Color(0xFF000000)));
-    expect(AppColors.textInverse, isNot(const Color(0xFFFFFFFF)));
+  test('large button labels meet WCAG AA 3:1', () {
+    largeLabelPairs.forEach((String name, List<Color> pair) {
+      expect(
+        contrast(pair.first, pair.last),
+        greaterThanOrEqualTo(3),
+        reason:
+            '$name is ${contrast(pair.first, pair.last).toStringAsFixed(2)}:1',
+      );
+    });
   });
 
-  test('game category colours are distinct tokens', () {
+  test('ink is the exact Daybreak token, not pure black', () {
+    expect(AppColors.ink, const Color(0xFF1E2B3C));
+    expect(AppColors.ink, isNot(const Color(0xFF000000)));
+  });
+
+  test('games and moods keep their own tokens', () {
     expect(
       <Color>{
         AppColors.gameMemory,
         AppColors.gameMissing,
         AppColors.gameSorting,
         AppColors.gameWho,
+        AppColors.gameOddOneOut,
       }.length,
-      4,
+      5,
     );
+    expect(AppColors.moodHappy, AppColors.success);
+    expect(AppColors.moodOkay, AppColors.warning);
+    expect(AppColors.moodSad, AppColors.gameMemory);
   });
 }

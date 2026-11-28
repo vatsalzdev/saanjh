@@ -1,7 +1,5 @@
-import 'package:dementia_care/core/auth/app_session.dart';
 import 'package:dementia_care/core/auth/session_controller.dart';
 import 'package:dementia_care/core/privacy/photo_file_service.dart';
-import 'package:dementia_care/data/auth/authorization_provider.dart';
 import 'package:dementia_care/data/auth/data_authorization.dart';
 import 'package:dementia_care/data/local/app_database.dart';
 import 'package:dementia_care/data/local/sqlite_alert_repository.dart';
@@ -150,50 +148,15 @@ void main() {
       );
     });
 
-    test('role switching does not leak previous session data', () async {
+    test('the patient session cannot reach another patient through providers', () async {
       final container = ProviderContainer(overrides: [
         appDatabaseProvider.overrideWithValue(db),
-        dataAuthorizerProvider.overrideWith((ref) => DataAuthorizer(
-              actorLookup: () {
-                final session = ref.read(sessionControllerProvider);
-                return switch (session.role) {
-                  AppAccessRole.caregiver => const DataActor.user(userId: sampleCaregiverId, role: UserRole.caregiver),
-                  AppAccessRole.doctor => const DataActor.user(userId: sampleDoctorId, role: UserRole.doctor),
-                  AppAccessRole.patient => DataActor.patient(session.patientId ?? samplePatientMeeraId),
-                  _ => null,
-                };
-              },
-              canAccessAssignedPatient: (String patientId, DataActor a) async {
-                if (a.role == null) return false;
-                final row = await (db.select(db.patientAssignments)
-                      ..where((t) => t.patientId.equals(patientId) & t.userId.equals(a.userId) & t.role.equals(a.role!.id)))
-                    .getSingleOrNull();
-                return row != null;
-              },
-            )),
       ]);
       addTearDown(container.dispose);
-
-      container.read(sessionControllerProvider.notifier).signInCaregiver();
-      final caregiverPatients = await container.read(patientRepositoryProvider).getPatientsForCaregiver(sampleCaregiverId);
-      expect(caregiverPatients.map((p) => p.id), contains(samplePatientMeeraId));
-
-      container.read(sessionControllerProvider.notifier).signOut();
-      container.read(sessionControllerProvider.notifier).signInDoctor();
+      final session = container.read(sessionControllerProvider);
+      expect(session.isPatient, isTrue);
       await expectLater(
         container.read(patientRepositoryProvider).getPatient(samplePatientKamlaId),
-        throwsA(isA<UnauthorizedDataAccessException>()),
-      );
-    });
-
-    test('providers cannot bypass repository checks', () async {
-      final container = ProviderContainer(overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-      ]);
-      addTearDown(container.dispose);
-      // No active session.
-      await expectLater(
-        container.read(patientRepositoryProvider).getPatient(samplePatientMeeraId),
         throwsA(isA<UnauthorizedDataAccessException>()),
       );
     });

@@ -19,6 +19,7 @@ import 'package:dementia_care/features/games/presentation/memory_recall_screen.d
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_chrome.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_motion.dart';
+import 'package:dementia_care/shared/design/images.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -368,6 +369,7 @@ class _FallingObjectState extends State<_FallingObject>
                         width: 120,
                         height: 120,
                         fit: BoxFit.contain,
+                        errorBuilder: imageLoadFallback,
                       ),
                     ),
                     const SizedBox(height: 4),

@@ -1,17 +1,23 @@
 import 'package:dementia_care/app.dart';
+import 'package:dementia_care/core/auth/app_session.dart';
+import 'package:dementia_care/core/auth/session_controller.dart';
 import 'package:dementia_care/core/l10n/locale_controller.dart';
 import 'package:dementia_care/core/privacy/photo_file_service.dart';
 import 'package:dementia_care/core/privacy/privacy_consent_service.dart';
 import 'package:dementia_care/data/local/app_database.dart';
+import 'package:dementia_care/data/local/sqlite_profile_repository.dart';
+import 'package:dementia_care/data/models/user_profile.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
-import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Both families ship in assets/fonts; never reach out to Google at runtime.
+  GoogleFonts.config.allowRuntimeFetching = false;
 
   // English date data is built in, but initialising explicitly keeps the hook
   // in place for future locales.
@@ -19,11 +25,13 @@ Future<void> main() async {
 
   final SharedPreferences preferences = await SharedPreferences.getInstance();
 
-  // The local database is opened and seeded before the first frame so every
-  // screen can read from it immediately. Demo content is only written once.
+  // The local database is opened before the first frame. A missing profile
+  // sends the router to onboarding; no demo patients are seeded.
   final AppDatabase database = AppDatabase.open();
-  final SampleData sampleData = SampleData.create();
-  await database.seedIfEmpty(sampleData);
+  final UserProfile? profile = await SqliteProfileRepository(
+    database,
+    const PhotoFileService(),
+  ).getProfile();
 
   final PrivacyConsentService privacyConsentService = PrivacyConsentService(
     preferences,
@@ -49,9 +57,20 @@ Future<void> main() async {
         sharedPreferencesProvider.overrideWithValue(preferences),
         privacyConsentServiceProvider.overrideWithValue(privacyConsentService),
         appDatabaseProvider.overrideWithValue(database),
-        sampleDataProvider.overrideWithValue(sampleData),
+        sessionControllerProvider.overrideWith(
+          () => _StartupSessionController(profile?.id),
+        ),
       ],
       child: const SaanjhApp(),
     ),
   );
+}
+
+class _StartupSessionController extends SessionController {
+  _StartupSessionController(this._patientId);
+
+  final String? _patientId;
+
+  @override
+  AppSession build() => AppSession(patientId: _patientId);
 }

@@ -31,12 +31,12 @@ void main() {
     expect(find.byKey(const Key('privacy-consent-card')), findsNothing);
   });
 
-  testWidgets('role entry is blocked until privacy acknowledged', (tester) async {
+  testWidgets('the privacy notice opens directly from patient home', (tester) async {
     await pumpSaanjhApp(tester, privacyAcknowledged: false);
-    await tester.ensureVisible(find.byKey(const Key('role-caregiver')));
-    await tester.tap(find.byKey(const Key('role-caregiver')));
+    await tester.ensureVisible(find.byKey(const Key('privacy-consent-review')));
+    await tester.tap(find.byKey(const Key('privacy-consent-review')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('privacy-acknowledge')), findsOneWidget);
-    expect(find.text('Caregiver PIN'), findsNothing);
+    expect(find.byKey(const Key('export-data-button')), findsOneWidget);
   });
 }

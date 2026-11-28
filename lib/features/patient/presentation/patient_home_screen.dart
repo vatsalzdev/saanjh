@@ -1,227 +1,298 @@
-import 'package:dementia_care/core/audio/music_player.dart';
 import 'package:dementia_care/core/auth/session_controller.dart';
-import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
-import 'package:dementia_care/core/security/pin_dialogs.dart';
+import 'package:dementia_care/core/privacy/privacy_consent_service.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/patient.dart';
-import 'package:dementia_care/features/games/domain/game_type.dart';
+import 'package:dementia_care/features/games/presentation/game_catalog.dart';
+import 'package:dementia_care/features/patient/application/daily_mood.dart';
+import 'package:dementia_care/features/patient/application/export_data.dart';
 import 'package:dementia_care/features/patient/application/patient_providers.dart';
+import 'package:dementia_care/features/patient/domain/progress.dart';
 import 'package:dementia_care/features/patient/presentation/widgets/patient_music_card.dart';
-import 'package:dementia_care/features/welcome/presentation/privacy_notice_sheet.dart';
+import 'package:dementia_care/features/patient/presentation/widgets/sky_card.dart';
+import 'package:dementia_care/shared/charts/progress_chart.dart';
 import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/async_value_view.dart';
-import 'package:dementia_care/shared/widgets/demo_data_banner.dart';
+import 'package:dementia_care/shared/widgets/privacy_consent_card.dart';
+import 'package:dementia_care/shared/widgets/privacy_notice_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Patient Mode: a warm room with one gentle invitation, a small shelf of
-/// other activities, optional music, and a caregiver exit that requires a PIN.
-/// There is no login and no failure state.
+/// Patient Mode: a daily greeting and mood check-in, five games and Memory
+/// Lane front and centre, a visible streak, and a seven-day progress card.
 class PatientHomeScreen extends ConsumerWidget {
   const PatientHomeScreen({super.key});
 
-  static const Map<GameType, Color> _gameColors = <GameType, Color>{
-    GameType.memoryRecall: AppColors.gameMemory,
-    GameType.whatsMissing: AppColors.gameMissing,
-    GameType.whereDoesItBelong: AppColors.gameSorting,
-    GameType.whoIsThis: AppColors.gameWho,
-  };
-
-  static const Map<GameType, IconData> _gameIcons = <GameType, IconData>{
-    GameType.memoryRecall: Icons.auto_stories_rounded,
-    GameType.whatsMissing: Icons.visibility_rounded,
-    GameType.whereDoesItBelong: Icons.category_rounded,
-    GameType.whoIsThis: Icons.people_alt_rounded,
-  };
-
-  static const List<GameType> _games = <GameType>[
-    GameType.memoryRecall,
-    GameType.whoIsThis,
-    GameType.whatsMissing,
-    GameType.whereDoesItBelong,
-  ];
-
-  Future<void> _leavePatientMode(BuildContext context, WidgetRef ref) async {
-    final bool unlocked = await ensureCaregiverAccess(context, ref);
-    if (!unlocked || !context.mounted) {
-      return;
-    }
-    await ref.read(musicControllerProvider.notifier).stop();
-    if (context.mounted) {
-      ref.read(sessionControllerProvider.notifier).signOut();
-      context.go('/');
+  Future<void> _export(
+    BuildContext context,
+    WidgetRef ref,
+    String patientId,
+  ) async {
+    try {
+      await ref.read(exportDataServiceProvider).share(patientId);
+    } on Object {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void onGameTap(GameType type) => context.go('/patient/game/${type.id}');
+    final bool acknowledged = ref.watch(privacyNoticeAcknowledgedProvider);
 
     return AppScaffold(
       title: context.l10n.appTitle,
+      navDestination: NavDestination.home,
       actions: <Widget>[
         Semantics(
           button: true,
-          label: context.l10n.caregiverAreaButton,
+          label: context.l10n.exportData,
           child: IconButton(
-            key: const Key('patient-caregiver-button'),
-            onPressed: () => _leavePatientMode(context, ref),
-            icon: const Icon(Icons.lock_outline_rounded),
-            tooltip: context.l10n.caregiverAreaButton,
+            key: const Key('export-data-button'),
+            icon: const Icon(Icons.ios_share_rounded),
+            tooltip: context.l10n.exportData,
+            onPressed: () {
+              final String? patientId = ref
+                  .read(sessionControllerProvider)
+                  .patientId;
+              if (patientId != null) {
+                _export(context, ref, patientId);
+              }
+            },
           ),
         ),
       ],
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 900),
-          child: ColoredBox(
-            color: AppColors.bgBase,
-            child: AsyncValueView<Patient?>(
-              value: ref.watch(demoPatientProvider),
-              onRetry: () => ref.invalidate(demoPatientProvider),
-              builder: (Patient? patient) {
-                if (patient == null) {
-                  return EmptyState(
-                    icon: Icons.spa_outlined,
-                    title: context.l10n.noDataYet,
-                    message: context.l10n.errorGeneric,
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _GreetingCard(patientName: patient.name),
-                    const SizedBox(height: AppMetrics.s6),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        context.l10n.patientBeginTitle,
-                        style: AppTypography.heading,
-                      ),
-                    ),
-                    const SizedBox(height: AppMetrics.s3),
-                    _gameTile(context, _games.first, onGameTap),
-                    const SizedBox(height: AppMetrics.s6),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        context.l10n.patientMoreActivitiesTitle,
-                        style: AppTypography.heading,
-                      ),
-                    ),
-                    const SizedBox(height: AppMetrics.s1),
-                    Text(
-                      context.l10n.patientMoreActivitiesSubtitle,
-                      style: AppTypography.body.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+          child: AsyncValueView<Patient?>(
+            value: ref.watch(demoPatientProvider),
+            onRetry: () => ref.invalidate(demoPatientProvider),
+            builder: (Patient? patient) {
+              if (patient == null) {
+                return EmptyState(
+                  icon: Icons.spa_outlined,
+                  title: context.l10n.noDataYet,
+                  message: context.l10n.errorGeneric,
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _DailyCheckInCard(patient: patient),
+                  const SizedBox(height: AppMetrics.s4),
+                  if (!acknowledged) ...<Widget>[
+                    PrivacyConsentCard(
+                      onReview: () => showPrivacyNotice(context),
                     ),
                     const SizedBox(height: AppMetrics.s4),
-                    for (final GameType type in _games.skip(1)) ...<Widget>[
-                      _gameTile(context, type, onGameTap),
-                      const SizedBox(height: AppMetrics.s3),
-                    ],
-                    AsyncValueView<CareSettings>(
-                      value: ref.watch(patientSettingsProvider(patient.id)),
-                      onRetry: () =>
-                          ref.invalidate(patientSettingsProvider(patient.id)),
-                      builder: (CareSettings settings) =>
-                          PatientMusicCard(settings: settings),
-                    ),
-                    const SizedBox(height: AppMetrics.s6),
-                    const _HomeFooter(),
                   ],
-                );
-              },
-            ),
+                  const _StreakSection(),
+                  const SizedBox(height: AppMetrics.s4),
+                  AsyncValueView<CareSettings>(
+                    value: ref.watch(patientSettingsProvider(patient.id)),
+                    onRetry: () =>
+                        ref.invalidate(patientSettingsProvider(patient.id)),
+                    builder: (CareSettings settings) =>
+                        PatientMusicCard(settings: settings),
+                  ),
+                  const SizedBox(height: AppMetrics.s4),
+                  const _HomeFooter(),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _gameTile(
+}
+
+class _DailyCheckInCard extends ConsumerWidget {
+  const _DailyCheckInCard({required this.patient});
+
+  final Patient patient;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final DateTime now = DateTime.now();
+    final String greeting = switch (now.hour) {
+      < 12 => context.l10n.greetingMorning,
+      < 17 => context.l10n.greetingAfternoon,
+      _ => context.l10n.greetingEvening,
+    };
+    final String localeName = Localizations.localeOf(context).toString();
+    final String date =
+        '${DateFormat.E(localeName).format(now)}, ${DateFormat.yMMMd(localeName).format(now)}';
+    final DailyMood? selected = ref.watch(dailyMoodProvider);
+
+    return Column(
+      key: const Key('daily-check-in'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SkyCard(heading: '$greeting, ${patient.name}', date: date),
+        const SizedBox(height: AppMetrics.space2),
+        Semantics(
+          header: true,
+          child: Text(
+            context.l10n.dailyCheckInTitle,
+            style: AppTypography.label.copyWith(color: AppColors.ink2),
+          ),
+        ),
+        const SizedBox(height: AppMetrics.space1),
+        Row(
+          children: <Widget>[
+            for (final DailyMood mood in DailyMood.values) ...<Widget>[
+              if (mood != DailyMood.values.first)
+                const SizedBox(width: AppMetrics.space2),
+              Expanded(child: _moodButton(context, ref, mood, selected)),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _moodButton(
     BuildContext context,
-    GameType gameType,
-    void Function(GameType gameType) onGameTap,
+    WidgetRef ref,
+    DailyMood mood,
+    DailyMood? selected,
   ) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppMetrics.primaryTarget),
-      child: GameTile(
-        key: Key('game-card-${gameType.id}'),
-        title: gameTitle(context.l10n, gameType),
-        description: gameDescription(context.l10n, gameType),
-        icon: _gameIcons[gameType]!,
-        color: _gameColors[gameType]!,
-        onTap: () => onGameTap(gameType),
+    final bool isSelected = selected == mood;
+    final String label = switch (mood) {
+      DailyMood.happy => context.l10n.moodHappy,
+      DailyMood.okay => context.l10n.moodOkay,
+      DailyMood.sad => context.l10n.moodSad,
+    };
+    final String emoji = switch (mood) {
+      DailyMood.happy => '😊',
+      DailyMood.okay => '😐',
+      DailyMood.sad => '😔',
+    };
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: isSelected ? '$label. ${context.l10n.moodSaved}' : label,
+      child: InkWell(
+        key: Key('mood-${mood.name}'),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        onTap: () async {
+          await ref.read(dailyMoodProvider.notifier).select(mood);
+        },
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: AppMetrics.primaryTarget,
+          ),
+          padding: const EdgeInsets.symmetric(vertical: AppMetrics.s2),
+          decoration: BoxDecoration(
+            color: isSelected ? _moodColor(mood) : AppColors.surface,
+            borderRadius: BorderRadius.circular(AppMetrics.chipRadius),
+            border: Border.all(
+              color: isSelected ? AppColors.ink : AppColors.line,
+              width: isSelected ? 4 : 2,
+            ),
+            boxShadow: isSelected
+                ? AppMetrics.blockShadow(_moodEdge(mood))
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: Text(emoji, style: const TextStyle(fontSize: 30)),
+              ),
+              Text(
+                label,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
+
+  Color _moodColor(DailyMood mood) => switch (mood) {
+    DailyMood.happy => AppColors.moodHappy,
+    DailyMood.okay => AppColors.moodOkay,
+    DailyMood.sad => AppColors.moodSad,
+  };
+
+  Color _moodEdge(DailyMood mood) => switch (mood) {
+    DailyMood.happy => AppColors.successEdge,
+    DailyMood.okay => AppColors.secondaryEdge,
+    DailyMood.sad => AppColors.gameMemoryEdge,
+  };
 }
 
-String _timeOfDayGreeting(BuildContext context) {
-  final int hour = DateTime.now().hour;
-  if (hour < 12) {
-    return context.l10n.greetingMorning;
-  }
-  if (hour < 17) {
-    return context.l10n.greetingAfternoon;
-  }
-  return context.l10n.greetingEvening;
-}
-
-class _GreetingCard extends StatelessWidget {
-  const _GreetingCard({required this.patientName});
-
-  final String patientName;
-
-  static const List<String> _artwork = <String>[
-    'assets/images/objects/diya.png',
-    'assets/images/objects/flower.png',
-    'assets/images/objects/chai_cup.png',
-  ];
+class _StreakSection extends ConsumerWidget {
+  const _StreakSection();
 
   @override
-  Widget build(BuildContext context) {
-    return BigCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            _timeOfDayGreeting(context),
-            style: AppTypography.label.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppMetrics.s2),
-          Semantics(
-            header: true,
-            child: Text(
-              context.l10n.patientGreeting(patientName),
-              style: AppTypography.display,
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AsyncValueView<ProgressSnapshot>(
+      value: ref.watch(progressProvider),
+      onRetry: () => ref.invalidate(progressProvider),
+      builder: (ProgressSnapshot progress) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (progress.streak > 0)
+              BigCard(
+                key: const Key('streak-banner'),
+                color: AppColors.supportLavender,
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 36,
+                      color: AppColors.textPrimary,
+                    ),
+                    const SizedBox(width: AppMetrics.s3),
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          context.l10n.streakLabel(progress.streak),
+                          maxLines: 2,
+                          style: AppTypography.heading.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: AppMetrics.space2),
+            BigCard(
+              key: const Key('week-row'),
+              child: WeekProgressChart(days: progress.lastSevenDays),
             ),
-          ),
-          const SizedBox(height: AppMetrics.s2),
-          Text(
-            context.l10n.patientEncouragingMessage,
-            style: AppTypography.body.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppMetrics.s4),
-          ExcludeSemantics(
-            child: Row(
-              children: <Widget>[
-                for (final String path in _artwork) ...<Widget>[
-                  Image.asset(path, width: 56, height: 56),
-                  const SizedBox(width: AppMetrics.s2),
-                ],
-              ],
+            const SizedBox(height: AppMetrics.space2),
+            PrimaryButton(
+              key: const Key('play-today-prompt'),
+              label: context.l10n.playTodaysGame,
+              icon: Icons.play_arrow_rounded,
+              onPressed: () =>
+                  context.go('/patient/game/${GameCatalog.types.first.id}'),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
@@ -241,35 +312,12 @@ class _HomeFooter extends StatelessWidget {
           runSpacing: AppMetrics.s2,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            const DemoDataBadge(),
             SecondaryButton(
               label: context.l10n.openPrivacyNotice,
               icon: Icons.privacy_tip_outlined,
               onPressed: () => showPrivacyNotice(context),
             ),
           ],
-        ),
-        const SizedBox(height: AppMetrics.s3),
-        Semantics(
-          label: context.l10n.patientModeExitHint,
-          child: Row(
-            children: <Widget>[
-              const Icon(
-                Icons.lock_outline_rounded,
-                size: 24,
-                color: AppColors.textSecondary,
-              ),
-              const SizedBox(width: AppMetrics.s2),
-              Expanded(
-                child: Text(
-                  context.l10n.patientModeExitHint,
-                  style: AppTypography.label.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );

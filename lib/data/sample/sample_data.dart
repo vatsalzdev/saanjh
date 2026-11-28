@@ -5,13 +5,22 @@ import 'package:dementia_care/data/models/family_member.dart';
 import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/models/observation.dart';
 import 'package:dementia_care/data/models/patient.dart';
-import 'package:dementia_care/data/models/photo_consent.dart';
-import 'package:dementia_care/data/models/relationship.dart';
+import 'package:dementia_care/data/models/user_gender.dart';
+import 'package:dementia_care/data/models/user_profile.dart';
 import 'package:dementia_care/data/models/user_role.dart';
 import 'package:dementia_care/features/games/domain/completion_status.dart';
 import 'package:dementia_care/features/games/domain/difficulty.dart';
 import 'package:dementia_care/features/games/domain/game_type.dart';
 import 'package:dementia_care/features/games/domain/sync_status.dart';
+import 'package:dementia_care/features/profile/application/family_generator.dart';
+
+export 'package:dementia_care/features/profile/application/family_generator.dart'
+    show
+        portraitDaughter,
+        portraitGrandson,
+        portraitHusband,
+        portraitSon,
+        portraitWife;
 
 const String sampleCaregiverId = 'caregiver_anita';
 const String sampleCaregiverName = 'Anita Sharma';
@@ -21,8 +30,8 @@ const String samplePatientMeeraId = 'patient_meera';
 const String samplePatientRaviId = 'patient_ravi';
 const String samplePatientKamlaId = 'patient_kamla';
 
-/// Deterministic demo data. Every screen that uses it shows a "Demo data"
-/// label. Dates are relative to [now] so charts always look current.
+/// Deterministic sample data used by the patient-only app. Dates are relative
+/// to [now] so charts always look current.
 class SampleData {
   const SampleData({
     required this.patients,
@@ -37,16 +46,6 @@ class SampleData {
 
   factory SampleData.create({DateTime? now}) {
     final DateTime reference = now ?? DateTime.now();
-    final DateTime consentDate = reference.subtract(const Duration(days: 45));
-
-    PhotoConsent consentOn(DateTime date) {
-      return PhotoConsent(
-        recordedAt: date,
-        recordedByName: sampleCaregiverName,
-        patientOrGuardianConfirmed: true,
-        personPicturedConfirmed: true,
-      );
-    }
 
     final List<Patient> patients = <Patient>[
       Patient(
@@ -72,62 +71,23 @@ class SampleData {
       ),
     ];
 
+    // Demo relatives come from the same generator real profiles use, so the
+    // bundled sample never drifts from the shipped family rules.
     final Map<String, List<FamilyMember>> familyMembers =
         <String, List<FamilyMember>>{
-          samplePatientMeeraId: <FamilyMember>[
-            FamilyMember(
-              id: 'family_priya',
-              patientId: samplePatientMeeraId,
-              name: 'Priya',
-              relationship: Relationship.daughter,
-              photoAssetPath: 'assets/images/family/demo_priya.png',
-              consent: consentOn(consentDate),
+          for (final Patient patient in patients)
+            patient.id: FamilyGenerator.generate(
+              UserProfile(
+                id: patient.id,
+                name: patient.name,
+                age: _yearsBetween(patient.dateOfBirth, reference),
+                gender: patient.id == samplePatientRaviId
+                    ? UserGender.male
+                    : UserGender.female,
+                createdAt: reference,
+              ),
+              now: reference,
             ),
-            FamilyMember(
-              id: 'family_arjun',
-              patientId: samplePatientMeeraId,
-              name: 'Arjun',
-              relationship: Relationship.son,
-              photoAssetPath: 'assets/images/family/demo_arjun.png',
-              consent: consentOn(consentDate),
-            ),
-            FamilyMember(
-              id: 'family_sunita',
-              patientId: samplePatientMeeraId,
-              name: 'Sunita',
-              relationship: Relationship.sibling,
-              photoAssetPath: 'assets/images/family/demo_sunita.png',
-              consent: consentOn(consentDate),
-            ),
-            FamilyMember(
-              id: 'family_ramesh',
-              patientId: samplePatientMeeraId,
-              name: 'Ramesh',
-              relationship: Relationship.spouse,
-              photoAssetPath: 'assets/images/family/demo_ramesh.png',
-              isActive: false,
-              consent: consentOn(consentDate),
-            ),
-          ],
-          samplePatientRaviId: <FamilyMember>[
-            FamilyMember(
-              id: 'family_kavita',
-              patientId: samplePatientRaviId,
-              name: 'Kavita',
-              relationship: Relationship.daughter,
-              photoAssetPath: 'assets/images/family/demo_priya.png',
-              consent: consentOn(consentDate),
-            ),
-            FamilyMember(
-              id: 'family_mohan',
-              patientId: samplePatientRaviId,
-              name: 'Mohan',
-              relationship: Relationship.son,
-              photoAssetPath: 'assets/images/family/demo_arjun.png',
-              consent: consentOn(consentDate),
-            ),
-          ],
-          samplePatientKamlaId: const <FamilyMember>[],
         };
 
     final List<GameSession> sessions = <GameSession>[
@@ -389,6 +349,10 @@ class SampleData {
             difficulty: Difficulty.easy,
             questionsPerSession: 8,
           ),
+          GameType.oddOneOut: GameSettings(
+            gameType: GameType.oddOneOut,
+            difficulty: Difficulty.easy,
+          ),
         },
         observationSeconds: 8,
         familyDisplayMode: FamilyDisplayMode.relationship,
@@ -412,6 +376,10 @@ class SampleData {
             gameType: GameType.whereDoesItBelong,
             difficulty: Difficulty.medium,
             questionsPerSession: 8,
+          ),
+          GameType.oddOneOut: GameSettings(
+            gameType: GameType.oddOneOut,
+            difficulty: Difficulty.medium,
           ),
         },
         observationSeconds: 10,
@@ -438,6 +406,10 @@ class SampleData {
             gameType: GameType.whereDoesItBelong,
             difficulty: Difficulty.easy,
             questionsPerSession: 8,
+          ),
+          GameType.oddOneOut: GameSettings(
+            gameType: GameType.oddOneOut,
+            difficulty: Difficulty.easy,
           ),
         },
       ),
@@ -515,4 +487,12 @@ class SampleData {
       syncStatus: SyncStatus.synced,
     );
   }
+}
+
+int _yearsBetween(DateTime from, DateTime to) {
+  int years = to.year - from.year;
+  if (to.month < from.month || (to.month == from.month && to.day < from.day)) {
+    years -= 1;
+  }
+  return years;
 }

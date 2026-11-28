@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:dementia_care/core/audio/music_player.dart';
 import 'package:dementia_care/core/audio/speech_service.dart';
-import 'package:dementia_care/core/media/photo_picker.dart';
-import 'package:dementia_care/core/security/pin_service.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/repositories/session_repository.dart';
@@ -36,16 +34,8 @@ SampleData _sampleWithQuestions(int count) {
   return sample;
 }
 
-Future<void> _openPatientGame(WidgetTester tester, String gameId) async {
-  await tester.ensureVisible(find.byKey(const Key('role-patient')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('role-patient')));
-  await tester.pumpAndSettle();
-  await tester.scrollUntilVisible(find.byKey(Key('game-card-$gameId')), 250);
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key('game-card-$gameId')));
-  await tester.pumpAndSettle();
-}
+Future<void> _openPatientGame(WidgetTester tester, String gameId) =>
+    openGame(tester, gameId);
 
 Future<void> _resolveWithHint(WidgetTester tester) async {
   final Finder ready = find.byKey(const Key('game-ready'));
@@ -136,24 +126,6 @@ class _ThrowingMusicService implements MusicService {
   Future<void> stop() async {}
 }
 
-class _ThrowingSetPinService extends InMemoryPinService {
-  @override
-  Future<void> setPin(String pin) async =>
-      throw StateError('secure storage unavailable');
-}
-
-class _ThrowingVerifyPinService extends InMemoryPinService {
-  @override
-  Future<PinVerificationResult> verify(String pin) async =>
-      throw StateError('secure storage unavailable');
-}
-
-class _ThrowingPhotoPicker implements PhotoPickerService {
-  @override
-  Future<String?> pickAndStore() async =>
-      throw StateError('media storage unavailable');
-}
-
 void main() {
   group('assisted round flow', () {
     for (final MapEntry<String, String> game in _games.entries) {
@@ -210,10 +182,7 @@ void main() {
         expect(find.text(l10n.leaveGameTitle), findsOneWidget);
         await tester.tap(find.text(l10n.finishNowButton));
         await tester.pumpAndSettle();
-        expect(
-          find.byKey(const Key('patient-caregiver-button')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('nav-games')), findsOneWidget);
         expect(sessions.saved, hasLength(2));
         expect(
           sessions.saved.last.completionStatus,
@@ -242,10 +211,7 @@ void main() {
         await tester.tap(find.text(l10n.homeButton));
         await tester.pumpAndSettle();
 
-        expect(
-          find.byKey(const Key('patient-caregiver-button')),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('nav-games')), findsOneWidget);
         expect(sessions.saved, hasLength(1));
         expect(sessions.saved.single.gameType.id, game.key);
         expect(
@@ -297,7 +263,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.gameSaveError), findsOneWidget);
-      expect(find.byKey(const Key('patient-caregiver-button')), findsNothing);
+      expect(find.byKey(const Key('game-card-memory_recall')), findsNothing);
       expect(find.byKey(const Key('game-leave')), findsOneWidget);
       expect(sessions.saved, isEmpty);
     });
@@ -330,10 +296,6 @@ void main() {
         tester,
         musicServiceOverride: _ThrowingMusicService(),
       );
-      await tester.ensureVisible(find.byKey(const Key('role-patient')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('role-patient')));
-      await tester.pumpAndSettle();
       final AppLocalizations l10n = AppLocalizations.of(
         tester.element(find.byType(Scaffold).first),
       );
@@ -343,97 +305,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.musicStartError), findsOneWidget);
-      expect(find.byKey(const Key('game-card-memory_recall')), findsOneWidget);
-    });
-
-    testWidgets('PIN setup storage failure stays in the dialog', (
-      WidgetTester tester,
-    ) async {
-      await pumpSaanjhApp(tester, pinServiceOverride: _ThrowingSetPinService());
-      await tester.ensureVisible(find.byKey(const Key('role-patient')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('role-patient')));
-      await tester.pumpAndSettle();
-      final AppLocalizations l10n = AppLocalizations.of(
-        tester.element(find.byType(Scaffold).first),
-      );
-
-      await tester.ensureVisible(
-        find.byKey(const Key('patient-caregiver-button')),
-      );
-      await tester.tap(find.byKey(const Key('patient-caregiver-button')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('pin-setup-field')), '1234');
-      await tester.tap(find.byKey(const Key('pin-setup-submit')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('pin-setup-field')), '1234');
-      await tester.tap(find.byKey(const Key('pin-setup-submit')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(l10n.pinStorageError), findsOneWidget);
-      expect(find.text(l10n.pinConfirmTitle), findsOneWidget);
-    });
-
-    testWidgets('PIN check failure stays in the dialog', (
-      WidgetTester tester,
-    ) async {
-      await pumpSaanjhApp(
-        tester,
-        pinConfigured: true,
-        pinServiceOverride: _ThrowingVerifyPinService(),
-      );
-      await tester.ensureVisible(find.byKey(const Key('role-patient')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('role-patient')));
-      await tester.pumpAndSettle();
-      final AppLocalizations l10n = AppLocalizations.of(
-        tester.element(find.byType(Scaffold).first),
-      );
-
-      await tester.ensureVisible(
-        find.byKey(const Key('patient-caregiver-button')),
-      );
-      await tester.tap(find.byKey(const Key('patient-caregiver-button')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('pin-verify-field')), '1234');
-      await tester.tap(find.byKey(const Key('pin-verify-submit')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(l10n.pinCheckError), findsOneWidget);
-      expect(find.text(l10n.pinVerifyTitle), findsOneWidget);
-    });
-
-    testWidgets('photo storage failure shows a gentle note', (
-      WidgetTester tester,
-    ) async {
-      await pumpSaanjhApp(
-        tester,
-        pinConfigured: true,
-        photoPickerServiceOverride: _ThrowingPhotoPicker(),
-      );
-      await tester.ensureVisible(find.byKey(const Key('role-caregiver')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('role-caregiver')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('pin-verify-field')), '1234');
-      await tester.tap(find.byKey(const Key('pin-verify-submit')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Meera Sharma'));
-      await tester.tap(find.text('Meera Sharma'));
-      await tester.pumpAndSettle();
-      final AppLocalizations l10n = AppLocalizations.of(
-        tester.element(find.byType(Scaffold).first),
-      );
-
-      await tester.ensureVisible(find.byKey(const Key('family-add')));
-      await tester.tap(find.byKey(const Key('family-add')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('family-photo-pick')));
-      await tester.tap(find.byKey(const Key('family-photo-pick')));
-      await tester.pumpAndSettle();
-
-      expect(find.text(l10n.photoSaveError), findsOneWidget);
-      expect(find.byKey(const Key('family-save')), findsOneWidget);
+      expect(find.byKey(const Key('play-today-prompt')), findsOneWidget);
     });
 
     testWidgets('the family photo never announces the answer', (

@@ -25,35 +25,28 @@ void main() {
         },
       );
   final caregiverAuth = auth(const DataActor.user(userId: sampleCaregiverId, role: UserRole.caregiver));
-  final doctorAuth = auth(const DataActor.user(userId: sampleDoctorId, role: UserRole.doctor));
 
-  group('assignments', () {
-    test('a caregiver only sees assigned patients', () async {
-      final SamplePatientRepository repository = SamplePatientRepository(data, caregiverAuth);
-      final List<String> ids = (await repository.getPatientsForCaregiver(
-        sampleCaregiverId,
-      )).map((patient) => patient.id).toList();
-      expect(ids, <String>[samplePatientMeeraId, samplePatientRaviId]);
+  group('patient reads', () {
+    test('the active actor can read their own patient', () async {
+      final SamplePatientRepository repository =
+          SamplePatientRepository(data, caregiverAuth);
+      expect(
+        (await repository.getPatient(samplePatientMeeraId))?.id,
+        samplePatientMeeraId,
+      );
     });
 
-    test('a doctor only sees assigned patients', () async {
-      final SamplePatientRepository repository = SamplePatientRepository(data, doctorAuth);
-      final List<String> ids = (await repository.getPatientsForDoctor(
-        sampleDoctorId,
-      )).map((patient) => patient.id).toList();
-      expect(ids, <String>[samplePatientMeeraId, samplePatientRaviId]);
-    });
-
-    test('an unknown caregiver cannot list another caregiver patients', () async {
-      final SamplePatientRepository repository = SamplePatientRepository(data, caregiverAuth);
+    test('an unassigned patient cannot be reached by ID', () async {
+      final SamplePatientRepository repository =
+          SamplePatientRepository(data, caregiverAuth);
       await expectLater(
-        repository.getPatientsForCaregiver('nobody'),
+        repository.getPatient(samplePatientKamlaId),
         throwsA(isA<UnauthorizedDataAccessException>()),
       );
     });
 
     test('another caregiver cannot reach an unassigned patient by ID list', () {
-      // The demo repositories model assignment checks, not just UI filtering.
+      // The demo data still models assignments for the bundled records.
       expect(
         data.caregiverAssignments['caregiver_other'],
         isNot(contains(samplePatientMeeraId)),
@@ -135,18 +128,29 @@ void main() {
   });
 
   group('family and settings', () {
-    test('inactive members stay in the list but are flagged', () async {
+    test('generated family is game-ready and consented', () async {
       final repository = SampleFamilyRepository(data, caregiverAuth);
       final members = await repository.getFamilyMembers(samplePatientMeeraId);
-      expect(members.any((member) => !member.isActive), isTrue);
+      expect(members.length, greaterThanOrEqualTo(4));
+      expect(members.every((member) => member.id.startsWith('generated_')), isTrue);
+      expect(members.every((member) => member.isActive), isTrue);
+      expect(members.every((member) => member.canShowPhoto), isTrue);
     });
 
-    test('every demo photo has a complete consent record', () async {
+    test('generated portraits map to distinct names and bundled assets', () async {
       final repository = SampleFamilyRepository(data, caregiverAuth);
       final members = await repository.getFamilyMembers(samplePatientMeeraId);
-      for (final member in members.where((member) => member.hasPhoto)) {
-        expect(member.consent?.isValid, isTrue, reason: member.name);
-      }
+      final Map<String, String?> pathByName = <String, String?>{
+        for (final member in members) member.name: member.photoAssetPath,
+      };
+      expect(pathByName['Arjun'], portraitSon);
+      expect(pathByName['Ananya'], portraitDaughter);
+      expect(pathByName['Aarav'], portraitGrandson);
+      expect(pathByName['Ramesh'], portraitHusband);
+      expect(
+        pathByName.values.where((String? path) => path != null).toSet(),
+        hasLength(4),
+      );
     });
 
     test('settings exist for both demo patients', () async {

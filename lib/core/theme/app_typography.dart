@@ -1,83 +1,98 @@
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Large, readable type scale for dementia care.
-///
-/// Body text is never smaller than 20sp. Caption (16sp) is reserved for
-/// non-essential chrome such as version strings. Noto Sans is bundled locally.
+/// Daybreak ladder: Baloo 2 for headings, buttons and numbers; Lexend for body.
+/// Both families are bundled under assets/fonts, so no font is fetched.
 abstract final class AppTypography {
-  static const String notoSans = 'NotoSans';
-
-  static const double displaySize = 36;
-  static const double headingSize = 28;
-  static const double titleSize = 24;
+  static const double heroSize = 48;
+  static const double displaySize = 40;
+  static const double headingSize = 32;
+  static const double titleSize = 26;
   static const double bodySize = 20;
-  static const double labelSize = 18;
-  static const double buttonSize = 20;
-  static const double captionSize = 16;
+  static const double bodyLargeSize = 24;
+  static const double labelSize = 20;
+  static const double buttonSize = 24;
+  static const double captionSize = 20;
 
-  static const TextStyle display = TextStyle(
+  static final TextStyle hero = GoogleFonts.baloo2(
+    fontSize: heroSize,
+    height: 52 / 48,
+    fontWeight: FontWeight.w700,
+  );
+  static final TextStyle display = GoogleFonts.baloo2(
     fontSize: displaySize,
-    height: 1.25,
-    fontWeight: FontWeight.w600,
+    height: 46 / 40,
+    fontWeight: FontWeight.w700,
   );
-  static const TextStyle heading = TextStyle(
+  static final TextStyle heading = GoogleFonts.baloo2(
     fontSize: headingSize,
-    height: 1.3,
+    height: 38 / 32,
     fontWeight: FontWeight.w600,
-  );
-  static const TextStyle title = TextStyle(
-    fontSize: titleSize,
-    height: 1.3,
-    fontWeight: FontWeight.w500,
-  );
-  static const TextStyle body = TextStyle(
-    fontSize: bodySize,
-    height: 1.5,
-    fontWeight: FontWeight.w400,
-  );
-  static const TextStyle label = TextStyle(
-    fontSize: labelSize,
-    height: 1.4,
-    fontWeight: FontWeight.w500,
-  );
-  static const TextStyle button = TextStyle(
-    fontSize: buttonSize,
-    height: 1.0,
-    fontWeight: FontWeight.w600,
-  );
-  static const TextStyle caption = TextStyle(
-    fontSize: captionSize,
-    height: 1.4,
-    fontWeight: FontWeight.w400,
   );
 
-  /// Only Noto Sans is bundled. This is the single place to plug in another
-  /// script-specific family later (e.g. Noto Sans Devanagari for Hindi).
-  static String typographyFor(Locale locale) => notoSans;
+  /// Kept for older call sites; same value as [heading].
+  static TextStyle get h3 => heading;
+
+  static final TextStyle title = GoogleFonts.baloo2(
+    fontSize: titleSize,
+    height: 30 / 26,
+    fontWeight: FontWeight.w700,
+  );
+  static final TextStyle body = GoogleFonts.lexend(
+    fontSize: bodySize,
+    height: 32 / 20,
+    fontWeight: FontWeight.w500,
+  );
+  static final TextStyle bodyLarge = GoogleFonts.lexend(
+    fontSize: bodyLargeSize,
+    height: 36 / 24,
+    fontWeight: FontWeight.w500,
+  );
+  static final TextStyle label = GoogleFonts.lexend(
+    fontSize: labelSize,
+    height: 26 / 20,
+    fontWeight: FontWeight.w500,
+  );
+  static final TextStyle button = GoogleFonts.baloo2(
+    fontSize: buttonSize,
+    height: 28 / 24,
+    fontWeight: FontWeight.w700,
+  );
+  static final TextStyle caption = GoogleFonts.lexend(
+    fontSize: captionSize,
+    height: 26 / 20,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// Legacy family names now resolve to the bundled Daybreak faces.
+  static String get headlineFamily => hero.fontFamily!;
+  static String get bodyFamily => body.fontFamily!;
+  static String get fredoka => headlineFamily;
+  static String get nunito => bodyFamily;
+  static String get notoSans => bodyFamily;
+
+  static String typographyFor(Locale locale) => bodyFamily;
 
   static TextTheme textThemeFor(Locale locale) {
-    final String family = typographyFor(locale);
-    TextStyle styled(TextStyle style) => style.copyWith(
-          fontFamily: family,
-          color: AppColors.textPrimary,
-        );
+    TextStyle headline(TextStyle style) => style.copyWith(color: AppColors.ink);
+    TextStyle copy(TextStyle style) => style.copyWith(color: AppColors.ink);
     return TextTheme(
-      displayLarge: styled(display),
-      displayMedium: styled(heading),
-      displaySmall: styled(title),
-      headlineLarge: styled(heading),
-      headlineMedium: styled(title),
-      headlineSmall: styled(title),
-      titleLarge: styled(title),
-      titleMedium: styled(body),
-      titleSmall: styled(body),
-      bodyLarge: styled(body),
-      bodyMedium: styled(body),
-      bodySmall: styled(caption),
-      labelLarge: styled(button),
-      labelMedium: styled(label),
-      labelSmall: styled(caption),
+      displayLarge: headline(hero),
+      displayMedium: headline(display),
+      displaySmall: headline(heading),
+      headlineLarge: headline(display),
+      headlineMedium: headline(heading),
+      headlineSmall: headline(title),
+      titleLarge: headline(title),
+      titleMedium: copy(body),
+      titleSmall: copy(bodyLarge),
+      bodyLarge: copy(bodyLarge),
+      bodyMedium: copy(body),
+      bodySmall: copy(label),
+      labelLarge: copy(button),
+      labelMedium: copy(label),
+      labelSmall: copy(caption),
     );
   }
 }

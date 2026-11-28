@@ -8,6 +8,12 @@ abstract interface class FamilyRepository {
 
   Future<void> upsertFamilyMember(FamilyMember member);
 
+  /// Replaces only generator-owned rows, leaving any caregiver-added people.
+  Future<void> replaceGeneratedFamily(
+    String patientId,
+    List<FamilyMember> members,
+  );
+
   Future<void> deleteFamilyMember(String patientId, String memberId);
 
   Future<FamilyMember?> getFamilyMember(String patientId, String memberId);

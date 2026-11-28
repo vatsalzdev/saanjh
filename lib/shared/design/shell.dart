@@ -1,6 +1,9 @@
+import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
+import 'package:dementia_care/shared/design/floating_nav.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Predictable page chrome: same padding, same heading, same actions everywhere.
@@ -11,7 +14,9 @@ class AppScaffold extends StatelessWidget {
     this.actions = const <Widget>[],
     this.floatingActionButton,
     this.bottomNavigationBar,
+    this.navDestination,
     this.showBackButton = false,
+    this.showProfileAction = true,
     this.onBack,
     super.key,
   });
@@ -21,7 +26,9 @@ class AppScaffold extends StatelessWidget {
   final List<Widget> actions;
   final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
+  final NavDestination? navDestination;
   final bool showBackButton;
+  final bool showProfileAction;
   final VoidCallback? onBack;
 
   @override
@@ -31,6 +38,7 @@ class AppScaffold extends StatelessWidget {
         title: title,
         actions: actions,
         automaticallyImplyLeading: showBackButton,
+        showProfileAction: showProfileAction,
         onBack: onBack,
       ),
       body: SafeArea(
@@ -40,7 +48,10 @@ class AppScaffold extends StatelessWidget {
         ),
       ),
       floatingActionButton: floatingActionButton,
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: bottomNavigationBar ??
+          (navDestination == null
+              ? null
+              : FloatingNavBar(active: navDestination!)),
     );
   }
 }
@@ -50,6 +61,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.actions = const <Widget>[],
     this.automaticallyImplyLeading = false,
+    this.showProfileAction = true,
     this.onBack,
     super.key,
   });
@@ -57,6 +69,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget> actions;
   final bool automaticallyImplyLeading;
+  final bool showProfileAction;
   final VoidCallback? onBack;
 
   @override
@@ -65,16 +78,38 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text(title, style: AppTypography.heading),
+      backgroundColor: AppColors.bgRaised,
+      foregroundColor: AppColors.textPrimary,
+      iconTheme: const IconThemeData(size: 32, color: AppColors.textPrimary),
+      title: Text(
+        title,
+        style: AppTypography.heading.copyWith(color: AppColors.textPrimary),
+      ),
       automaticallyImplyLeading: automaticallyImplyLeading,
       leading: automaticallyImplyLeading
           ? IconButton(
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: AppColors.textPrimary,
+              ),
               tooltip: title,
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             )
           : null,
-      actions: actions,
+      actions: <Widget>[
+        ...actions,
+        if (showProfileAction)
+          Semantics(
+            button: true,
+            label: context.l10n.profileTitle,
+            child: IconButton(
+              key: const Key('profile-button'),
+              icon: const Icon(Icons.person),
+              tooltip: context.l10n.profileTitle,
+              onPressed: () => context.go('/profile'),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -103,19 +138,19 @@ Future<bool?> showConfirmSheet({
             Text(message, style: AppTypography.body),
             const SizedBox(height: AppMetrics.s8),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: destructive
-                  ? FilledButton.styleFrom(
-                      backgroundColor: AppColors.danger500,
-                      foregroundColor: AppColors.textInverse,
-                    )
-                  : null,
-              child: Text(confirmLabel),
+              onPressed: () => Navigator.of(context).pop(!destructive),
+              child: Text(destructive ? cancelLabel : confirmLabel),
             ),
             const SizedBox(height: AppMetrics.s3),
             OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(cancelLabel),
+              onPressed: () => Navigator.of(context).pop(destructive),
+              style: destructive
+                  ? OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      side: const BorderSide(color: AppColors.danger),
+                    )
+                  : null,
+              child: Text(destructive ? confirmLabel : cancelLabel),
             ),
           ],
         ),

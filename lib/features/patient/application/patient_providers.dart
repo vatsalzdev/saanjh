@@ -4,18 +4,18 @@ import 'package:dementia_care/data/auth/data_authorization.dart';
 import 'package:dementia_care/data/models/alert_record.dart';
 import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/game_session.dart';
-import 'package:dementia_care/data/models/observation.dart';
 import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
-import 'package:dementia_care/data/sample/sample_data.dart';
+import 'package:dementia_care/features/patient/domain/progress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final demoPatientProvider = FutureProvider<Patient?>((ref) {
   final AppSession session = ref.watch(sessionControllerProvider);
-  if (!session.isPatient) {
+  final String? patientId = session.patientId;
+  if (!session.isPatient || patientId == null) {
     return null;
   }
-  return ref.watch(patientRepositoryProvider).getPatient(samplePatientMeeraId);
+  return ref.watch(patientRepositoryProvider).getPatient(patientId);
 });
 
 final patientProvider = FutureProvider.family<Patient?, String>(
@@ -58,14 +58,23 @@ final patientSessionsProvider = StreamProvider.family<List<GameSession>, String>
   },
 );
 
-final patientObservationsProvider =
-    StreamProvider.family<List<Observation>, String>((ref, patientId) async* {
-      try {
-        yield* ref.watch(observationRepositoryProvider).watchObservations(patientId);
-      } on UnauthorizedDataAccessException {
-        yield const <Observation>[];
-      }
-    });
+/// Live so the calendar and stats update after a session is saved.
+final progressProvider = StreamProvider<ProgressSnapshot>((ref) async* {
+  final String? patientId = ref.watch(sessionControllerProvider).patientId;
+  if (patientId == null) {
+    yield buildProgressSnapshot(const <GameSession>[], now: DateTime.now());
+    return;
+  }
+  try {
+    await for (final List<GameSession> sessions in ref
+        .watch(sessionRepositoryProvider)
+        .watchSessionsForPatient(patientId)) {
+      yield buildProgressSnapshot(sessions, now: DateTime.now());
+    }
+  } on UnauthorizedDataAccessException {
+    yield buildProgressSnapshot(const <GameSession>[], now: DateTime.now());
+  }
+});
 
 final patientAlertsProvider = StreamProvider.family<List<AlertRecord>, String>(
   (ref, patientId) async* {

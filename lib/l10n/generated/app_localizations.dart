@@ -106,24 +106,6 @@ abstract class AppLocalizations {
   /// **'Gentle activities, shared moments'**
   String get appTagline;
 
-  /// No description provided for @demoDataLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo data'**
-  String get demoDataLabel;
-
-  /// No description provided for @demoDataBannerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo data is on'**
-  String get demoDataBannerTitle;
-
-  /// No description provided for @demoDataBannerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No real patient information is shown. Demo family portraits are illustrations, not real people.'**
-  String get demoDataBannerBody;
-
   /// No description provided for @privacyNoticeTitle.
   ///
   /// In en, this message translates to:
@@ -133,7 +115,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNoticeBody.
   ///
   /// In en, this message translates to:
-  /// **'This app keeps information on this device so you can use gentle activities and review activity.\n\nWhat is stored: the patient name you use in the app, game activity, care notes, settings, and family photos you choose to add.\n\nFamily photos: a photo is only saved when the patient or their legal guardian agrees, and the person in the photo agrees. You can remove a photo, remove a family member, or withdraw photo consent at any time.\n\nCaregiver PIN: the PIN protects caregiver and doctor areas on this device. If you forget the PIN, you can reset it on this device. Resetting the PIN does not delete care data or photos.\n\nActivity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.\n\nThis is a demonstration build. Legal requirements such as the India DPDP Act or HIPAA must be reviewed before real-world use.'**
+  /// **'This app keeps your information on this device so you can enjoy gentle activities whenever you like.\n\nWhat is stored: your name, game activity, your daily mood check-in, settings, and family photos you choose to add. Nothing is sent to a server.\n\nFamily photos: a photo is only saved with your consent and the consent of the person pictured. You can remove a photo or a family member at any time.\n\nStreaks and activity indicators show game activity only. They are not a diagnosis, a clinical score, or a prediction of health.'**
   String get privacyNoticeBody;
 
   /// No description provided for @closeButton.
@@ -193,13 +175,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong. Please try again.'**
+  /// **'Something got in the way. Let\'s begin again.'**
   String get errorGeneric;
 
   /// No description provided for @retryButton.
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Start again'**
   String get retryButton;
 
   /// No description provided for @pageNotFoundTitle.
@@ -217,13 +199,13 @@ abstract class AppLocalizations {
   /// No description provided for @chooseRoleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a role to preview'**
+  /// **'Welcome to Saanjh Care'**
   String get chooseRoleTitle;
 
   /// No description provided for @chooseRoleSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'This is a demo role switcher. In everyday use, a caregiver starts Patient Mode.'**
+  /// **'A caregiver starts Patient Mode before sharing the app.'**
   String get chooseRoleSubtitle;
 
   /// No description provided for @patientRoleTitle.
@@ -303,6 +285,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It is lovely to see you. Take your time and enjoy yourself.'**
   String get patientEncouragingMessage;
+
+  /// No description provided for @dailyCheckInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check-in'**
+  String get dailyCheckInTitle;
+
+  /// No description provided for @dailyCheckInGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}. Today is {date}.'**
+  String dailyCheckInGreeting(String greeting, String name, String date);
+
+  /// No description provided for @moodHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy'**
+  String get moodHappy;
+
+  /// No description provided for @moodOkay.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get moodOkay;
+
+  /// No description provided for @moodSad.
+  ///
+  /// In en, this message translates to:
+  /// **'Sad'**
+  String get moodSad;
+
+  /// No description provided for @moodSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your mood is saved on this device.'**
+  String get moodSaved;
 
   /// No description provided for @patientBeginTitle.
   ///
@@ -397,7 +415,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStatusSample.
   ///
   /// In en, this message translates to:
-  /// **'Demo data — stored on this device only'**
+  /// **'Stored on this device only'**
   String get syncStatusSample;
 
   /// No description provided for @caregiverPreviewNote.
@@ -478,6 +496,30 @@ abstract class AppLocalizations {
   /// **'Guide each thing to its cosy home.'**
   String get gameWhereDoesItBelongDescription;
 
+  /// No description provided for @gameOddOneOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Odd One Out'**
+  String get gameOddOneOutTitle;
+
+  /// No description provided for @gameOddOneOutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the picture that is a little different.'**
+  String get gameOddOneOutDescription;
+
+  /// No description provided for @gameOddOneOutOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {value}'**
+  String gameOddOneOutOption(int value);
+
+  /// No description provided for @gameOddOneOutDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'slightly turned'**
+  String get gameOddOneOutDifferent;
+
   /// No description provided for @gameMemoryRecallShort.
   ///
   /// In en, this message translates to:
@@ -501,6 +543,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Where does it belong?'**
   String get gameWhereDoesItBelongShort;
+
+  /// No description provided for @gameOddOneOutShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Odd one out'**
+  String get gameOddOneOutShort;
+
+  /// No description provided for @memoryLaneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Lane'**
+  String get memoryLaneTitle;
+
+  /// No description provided for @memoryLaneDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Look through familiar places and things, at your own pace.'**
+  String get memoryLaneDescription;
+
+  /// No description provided for @reminiscenceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time. Swipe when you feel ready.'**
+  String get reminiscenceIntro;
+
+  /// No description provided for @reminiscenceOldCinema.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Cinema'**
+  String get reminiscenceOldCinema;
+
+  /// No description provided for @reminiscenceClassicCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Car'**
+  String get reminiscenceClassicCar;
+
+  /// No description provided for @reminiscenceGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Beautiful Garden'**
+  String get reminiscenceGarden;
+
+  /// No description provided for @reminiscenceFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Food'**
+  String get reminiscenceFood;
+
+  /// No description provided for @reminiscencePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture {current} of {total}'**
+  String reminiscencePage(int current, int total);
 
   /// No description provided for @difficultyEasy.
   ///
@@ -573,6 +669,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spouse'**
   String get relationshipSpouse;
+
+  /// No description provided for @relationshipWife.
+  ///
+  /// In en, this message translates to:
+  /// **'Wife'**
+  String get relationshipWife;
+
+  /// No description provided for @relationshipHusband.
+  ///
+  /// In en, this message translates to:
+  /// **'Husband'**
+  String get relationshipHusband;
+
+  /// No description provided for @relationshipBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get relationshipBrother;
+
+  /// No description provided for @relationshipSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get relationshipSister;
 
   /// No description provided for @relationshipSibling.
   ///
@@ -799,7 +919,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinIncorrect.
   ///
   /// In en, this message translates to:
-  /// **'That PIN did not match. Please try again.'**
+  /// **'That PIN did not match. Let\'s begin again.'**
   String get pinIncorrect;
 
   /// No description provided for @pinIncorrectRemaining.
@@ -811,25 +931,25 @@ abstract class AppLocalizations {
   /// No description provided for @pinLocked.
   ///
   /// In en, this message translates to:
-  /// **'Too many incorrect attempts. Please wait a few minutes and try again.'**
+  /// **'Let\'s pause a few minutes, then begin again.'**
   String get pinLocked;
 
   /// No description provided for @pinStorageError.
   ///
   /// In en, this message translates to:
-  /// **'The caregiver PIN could not be saved. Please try again.'**
+  /// **'The caregiver PIN could not be saved. Let\'s begin again.'**
   String get pinStorageError;
 
   /// No description provided for @pinCheckError.
   ///
   /// In en, this message translates to:
-  /// **'The PIN cannot be checked right now. Please try again.'**
+  /// **'The PIN cannot be checked right now. Let\'s begin again.'**
   String get pinCheckError;
 
   /// No description provided for @pinSaveError.
   ///
   /// In en, this message translates to:
-  /// **'The caregiver PIN could not be saved. Please try again.'**
+  /// **'The caregiver PIN could not be saved. Let\'s begin again.'**
   String get pinSaveError;
 
   /// No description provided for @pinFourDigits.
@@ -895,25 +1015,25 @@ abstract class AppLocalizations {
   /// No description provided for @pinForgot.
   ///
   /// In en, this message translates to:
-  /// **'Demo reset PIN'**
+  /// **'Forgot PIN?'**
   String get pinForgot;
 
   /// No description provided for @pinResetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Prototype only'**
+  /// **'Reset this PIN?'**
   String get pinResetTitle;
 
   /// No description provided for @pinResetBody.
   ///
   /// In en, this message translates to:
-  /// **'This demo reset clears the PIN on this device so you can choose a new one. A shipped app would require the device passcode or biometrics. Care data, notes and photos stay here.'**
+  /// **'Resetting the PIN clears only the PIN on this device. Care data, notes and photos stay here. The old PIN cannot be recovered.'**
   String get pinResetBody;
 
   /// No description provided for @pinResetAction.
   ///
   /// In en, this message translates to:
-  /// **'Reset demo PIN'**
+  /// **'Reset PIN'**
   String get pinResetAction;
 
   /// No description provided for @musicPlay.
@@ -964,16 +1084,22 @@ abstract class AppLocalizations {
   /// **'Where does this belong?'**
   String get instructionSorting;
 
+  /// No description provided for @instructionOddOneOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the picture that looks a little different.'**
+  String get instructionOddOneOut;
+
   /// No description provided for @feedbackTryAgain.
   ///
   /// In en, this message translates to:
-  /// **'Let’s try again.'**
+  /// **'Let’s look at this one.'**
   String get feedbackTryAgain;
 
   /// No description provided for @feedbackCorrect.
   ///
   /// In en, this message translates to:
-  /// **'That’s right. Well done.'**
+  /// **'This one. Let’s keep going.'**
   String get feedbackCorrect;
 
   /// No description provided for @feedbackAssisted.
@@ -991,7 +1117,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameSaveError.
   ///
   /// In en, this message translates to:
-  /// **'We could not save this session. Please try again.'**
+  /// **'We could not save this session. Let\'s begin again.'**
   String get gameSaveError;
 
   /// No description provided for @speechUnavailable.
@@ -1393,13 +1519,13 @@ abstract class AppLocalizations {
   /// No description provided for @gameUnavailableTitle.
   ///
   /// In en, this message translates to:
-  /// **'This game needs a family photo'**
+  /// **'More photos needed'**
   String get gameUnavailableTitle;
 
   /// No description provided for @gameUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Ask your caregiver to add a consented family photo.'**
+  /// **'We need more photos to play this game!'**
   String get gameUnavailableBody;
 
   /// No description provided for @gameNoQuestionsTitle.
@@ -1531,7 +1657,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSaveError.
   ///
   /// In en, this message translates to:
-  /// **'The settings could not be saved. Please try again.'**
+  /// **'The settings could not be saved. Let\'s begin again.'**
   String get settingsSaveError;
 
   /// No description provided for @familySectionTitle.
@@ -1717,7 +1843,7 @@ abstract class AppLocalizations {
   /// No description provided for @familyDeleteError.
   ///
   /// In en, this message translates to:
-  /// **'The family member could not be removed. Please try again.'**
+  /// **'The family member could not be removed. Let\'s begin again.'**
   String get familyDeleteError;
 
   /// No description provided for @familyDeleted.
@@ -1729,13 +1855,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoSaveError.
   ///
   /// In en, this message translates to:
-  /// **'That photo could not be saved here. Please try again.'**
+  /// **'That photo could not be saved here. Let\'s begin again.'**
   String get photoSaveError;
 
   /// No description provided for @familySaveError.
   ///
   /// In en, this message translates to:
-  /// **'The family member could not be saved. Please try again.'**
+  /// **'The family member could not be saved. Let\'s begin again.'**
   String get familySaveError;
 
   /// No description provided for @chartActivityTitle.
@@ -1795,7 +1921,7 @@ abstract class AppLocalizations {
   /// No description provided for @correctAnswerLabel.
   ///
   /// In en, this message translates to:
-  /// **'This one'**
+  /// **'This one. Let’s keep going.'**
   String get correctAnswerLabel;
 
   /// No description provided for @sessionQuestionsValue.
@@ -1819,7 +1945,7 @@ abstract class AppLocalizations {
   /// No description provided for @observationSaveError.
   ///
   /// In en, this message translates to:
-  /// **'The note could not be saved. Please try again.'**
+  /// **'The note could not be saved. Let\'s begin again.'**
   String get observationSaveError;
 
   /// No description provided for @alertAcknowledged.
@@ -1951,7 +2077,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyConsentPointLocal.
   ///
   /// In en, this message translates to:
-  /// **'Information stays on this device in this demo build. There is no cloud account or cloud sync.'**
+  /// **'Information stays on this device. There is no cloud account or cloud sync.'**
   String get privacyConsentPointLocal;
 
   /// No description provided for @privacyConsentPointPhotos.
@@ -2005,8 +2131,278 @@ abstract class AppLocalizations {
   /// No description provided for @backupPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'Local data and photos stay in app storage on this device. Android backup for this demo app is disabled to avoid copying private care data outside the app.'**
+  /// **'Local data and photos stay in app storage on this device. Android backup is disabled so private care data is not copied outside the app.'**
   String get backupPrivacyNote;
+
+  /// No description provided for @streakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Day Streak!'**
+  String streakLabel(int count);
+
+  /// No description provided for @playTodayPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a game today to keep your streak going!'**
+  String get playTodayPrompt;
+
+  /// No description provided for @todaysProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Progress'**
+  String get todaysProgress;
+
+  /// No description provided for @gamesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Games today'**
+  String get gamesToday;
+
+  /// No description provided for @averageScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get averageScore;
+
+  /// No description provided for @versusYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'vs yesterday'**
+  String get versusYesterday;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportData;
+
+  /// No description provided for @noPlayYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No games yet'**
+  String get noPlayYet;
+
+  /// No description provided for @activityCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My activity calendar'**
+  String get activityCalendarTitle;
+
+  /// No description provided for @activityCalendarPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Played on {date}'**
+  String activityCalendarPlayed(String date);
+
+  /// No description provided for @activityCalendarNoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'No games on {date}'**
+  String activityCalendarNoPlay(String date);
+
+  /// No description provided for @activityCalendarLegendPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get activityCalendarLegendPlayed;
+
+  /// No description provided for @activityCalendarLegendNoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'No games'**
+  String get activityCalendarLegendNoPlay;
+
+  /// No description provided for @todaysStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s Stats'**
+  String get todaysStats;
+
+  /// No description provided for @weeksStats.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week’s Stats'**
+  String get weeksStats;
+
+  /// No description provided for @gamesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Games played'**
+  String get gamesPlayed;
+
+  /// No description provided for @accuracyPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String accuracyPercent(int value);
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Saanjh'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us a little about you. Everything stays on this device.'**
+  String get onboardingSubtitle;
+
+  /// No description provided for @onboardingNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get onboardingNameLabel;
+
+  /// No description provided for @onboardingNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Meera'**
+  String get onboardingNameHint;
+
+  /// No description provided for @onboardingNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your first name.'**
+  String get onboardingNameError;
+
+  /// No description provided for @onboardingAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age'**
+  String get onboardingAgeLabel;
+
+  /// No description provided for @onboardingAgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, 72'**
+  String get onboardingAgeHint;
+
+  /// No description provided for @onboardingAgeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an age between 5 and 110.'**
+  String get onboardingAgeError;
+
+  /// No description provided for @onboardingGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get onboardingGenderLabel;
+
+  /// No description provided for @onboardingPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We never ask for your phone, email, location or diagnosis.'**
+  String get onboardingPrivacyNote;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get genderOther;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditButton;
+
+  /// No description provided for @profileDeleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete profile'**
+  String get profileDeleteButton;
+
+  /// No description provided for @profileDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get profileDeleteConfirmTitle;
+
+  /// No description provided for @profileDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will delete all progress'**
+  String get profileDeleteConfirmBody;
+
+  /// No description provided for @profileFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family'**
+  String get profileFamilyTitle;
+
+  /// No description provided for @profileGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String profileGreeting(String name);
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get navGames;
+
+  /// No description provided for @navMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories'**
+  String get navMemories;
+
+  /// No description provided for @navMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get navMe;
+
+  /// No description provided for @nextPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Next picture'**
+  String get nextPicture;
+
+  /// No description provided for @playTodaysGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Play today’s game'**
+  String get playTodaysGame;
+
+  /// No description provided for @profileKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my profile'**
+  String get profileKeep;
 }
 
 class _AppLocalizationsDelegate

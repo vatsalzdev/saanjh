@@ -187,7 +187,7 @@ void main() {
         patientId: 'p',
         name: 'Priya',
         relationship: Relationship.daughter,
-        photoAssetPath: 'assets/images/family/demo_priya.png',
+        photoAssetPath: 'assets/images/family/portrait_daughter.png',
         consent: value,
       );
 

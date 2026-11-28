@@ -6,6 +6,7 @@ import 'package:dementia_care/data/models/relationship.dart';
 import 'package:dementia_care/data/models/photo_consent.dart';
 import 'package:dementia_care/features/games/application/game_question_builder.dart';
 import 'package:dementia_care/features/games/domain/difficulty.dart';
+import 'package:dementia_care/features/games/domain/game_object.dart';
 import 'package:dementia_care/features/games/domain/game_rounds.dart';
 import 'package:dementia_care/features/games/domain/object_catalog.dart';
 import 'package:dementia_care/features/games/domain/object_category.dart';
@@ -21,7 +22,7 @@ FamilyMember member({
     patientId: 'p1',
     name: name,
     relationship: relationship,
-    photoAssetPath: 'assets/images/family/demo_priya.png',
+    photoAssetPath: 'assets/images/family/portrait_daughter.png',
     consent: PhotoConsent(
       recordedAt: DateTime(2026, 1, 1),
       recordedByName: 'Caregiver',
@@ -88,11 +89,74 @@ void main() {
         expect(round.shownObjects, contains(round.missing));
         expect(round.choices, contains(round.missing));
         expect(round.choices.length, inInclusiveRange(2, 3));
+        expect(
+          round.shownObjects.map((GameObject object) => object.id).toSet(),
+          hasLength(round.shownObjects.length),
+        );
+        expect(
+          round.choices.map((GameObject object) => object.id).toSet(),
+          hasLength(round.choices.length),
+        );
       }
     });
   });
 
   group('who is this questions', () {
+    test('uses available photos when fewer than four are valid', () {
+      final List<FamilyRound> rounds = GameQuestionBuilder.whoIsThis(
+        members: <FamilyMember>[
+          member(
+            id: 'a',
+            name: 'Asha',
+            relationship: Relationship.daughter,
+          ),
+          member(
+            id: 'b',
+            name: 'Bela',
+            relationship: Relationship.son,
+          ),
+        ],
+        requestedMode: FamilyDisplayMode.relationship,
+        difficulty: Difficulty.easy,
+        questionCount: 4,
+        random: Random(1),
+      );
+      expect(rounds, hasLength(4));
+      for (final FamilyRound round in rounds) {
+        expect(round.choices, hasLength(2));
+      }
+    });
+
+    test('offers three options when three photos are valid', () {
+      final List<FamilyRound> rounds = GameQuestionBuilder.whoIsThis(
+        members: <FamilyMember>[
+          member(
+            id: 'a',
+            name: 'Asha',
+            relationship: Relationship.daughter,
+          ),
+          member(
+            id: 'b',
+            name: 'Bela',
+            relationship: Relationship.son,
+          ),
+          member(
+            id: 'c',
+            name: 'Chirag',
+            relationship: Relationship.friend,
+          ),
+        ],
+        requestedMode: FamilyDisplayMode.relationship,
+        difficulty: Difficulty.easy,
+        questionCount: 3,
+        random: Random(3),
+      );
+      expect(rounds, hasLength(3));
+      for (final FamilyRound round in rounds) {
+        expect(round.choices, hasLength(3));
+      }
+    });
+
     test('falls back to names when two people share a relationship', () {
       final List<FamilyRound> rounds = GameQuestionBuilder.whoIsThis(
         members: <FamilyMember>[
@@ -106,16 +170,30 @@ void main() {
             name: 'Bela',
             relationship: Relationship.daughter,
           ),
+          member(
+            id: 'c',
+            name: 'Chirag',
+            relationship: Relationship.son,
+          ),
+          member(
+            id: 'd',
+            name: 'Deepa',
+            relationship: Relationship.friend,
+          ),
         ],
         requestedMode: FamilyDisplayMode.relationship,
         difficulty: Difficulty.easy,
-        questionCount: 2,
+        questionCount: 4,
         random: Random(2),
       );
-      expect(rounds, isNotEmpty);
+      expect(rounds, hasLength(4));
       for (final FamilyRound round in rounds) {
         expect(round.mode, FamilyDisplayMode.name);
-        expect(round.choices, hasLength(2));
+        expect(round.choices, hasLength(4));
+        expect(
+          round.choices.map((FamilyOption option) => option.id).toSet(),
+          hasLength(4),
+        );
       }
     });
 
@@ -139,6 +217,16 @@ void main() {
             name: 'Bela',
             relationship: Relationship.son,
           ),
+          member(
+            id: 'c',
+            name: 'Chirag',
+            relationship: Relationship.grandchild,
+          ),
+          member(
+            id: 'd',
+            name: 'Deepa',
+            relationship: Relationship.wife,
+          ),
           hidden,
         ],
         requestedMode: FamilyDisplayMode.relationship,
@@ -146,9 +234,47 @@ void main() {
         questionCount: 4,
         random: Random(4),
       );
-      expect(rounds, isNotEmpty);
+      expect(rounds, hasLength(4));
       for (final FamilyRound round in rounds) {
         expect(round.target.id, isNot('hidden'));
+        expect(round.choices, hasLength(4));
+      }
+    });
+
+    test('every difficulty offers exactly four options', () {
+      for (final Difficulty difficulty in Difficulty.values) {
+        final List<FamilyRound> rounds = GameQuestionBuilder.whoIsThis(
+          members: <FamilyMember>[
+            member(
+              id: 'a',
+              name: 'Asha',
+              relationship: Relationship.daughter,
+            ),
+            member(
+              id: 'b',
+              name: 'Bela',
+              relationship: Relationship.son,
+            ),
+            member(
+              id: 'c',
+              name: 'Chirag',
+              relationship: Relationship.grandchild,
+            ),
+            member(
+              id: 'd',
+              name: 'Deepa',
+              relationship: Relationship.wife,
+            ),
+          ],
+          requestedMode: FamilyDisplayMode.relationship,
+          difficulty: difficulty,
+          questionCount: 4,
+          random: Random(9),
+        );
+        expect(rounds, hasLength(4));
+        for (final FamilyRound round in rounds) {
+          expect(round.choices, hasLength(4));
+        }
       }
     });
   });

@@ -9,6 +9,8 @@ import 'package:dementia_care/data/models/observation.dart';
 import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/data/models/photo_consent.dart';
 import 'package:dementia_care/data/models/relationship.dart';
+import 'package:dementia_care/data/models/user_gender.dart';
+import 'package:dementia_care/data/models/user_profile.dart';
 import 'package:dementia_care/data/models/user_role.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:dementia_care/features/games/domain/completion_status.dart';
@@ -21,6 +23,17 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';
+
+class ProfileRows extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get age => integer()();
+  TextColumn get gender => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
 
 class PatientRows extends Table {
   TextColumn get id => text()();
@@ -114,6 +127,7 @@ class AlertRows extends Table {
 
 @DriftDatabase(
   tables: <Type>[
+    ProfileRows,
     PatientRows,
     PatientAssignments,
     FamilyMemberRows,
@@ -132,23 +146,46 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator migrator) async {
       await migrator.createAll();
+      await _createCascadeTriggers();
     },
-    // v1 -> v2 will go here. Keep each step additive and idempotent; never
-    // recreate v1 tables or drop columns without a tested copy-table step.
+    // Keep each step additive and idempotent; never recreate v1 tables or drop
+    // columns without a tested copy-table step.
     onUpgrade: (Migrator migrator, int from, int to) async {
       if (from < 2 && to >= 2) {
         // No v2 fields yet: nothing to run.
+      }
+      if (from < 3 && to >= 3) {
+        await migrator.createTable(profileRows);
+        await _createCascadeTriggers();
       }
     },
     // Downgrades are not supported by the shipped app; leave data untouched
     // rather than deleting a user's care history.
   );
+
+  /// SQLite triggers make profile deletion remove every owned row even if a
+  /// future caller forgets to clean up a child table.
+  Future<void> _createCascadeTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS profile_cascade_delete
+      AFTER DELETE ON profile_rows
+      BEGIN
+        DELETE FROM game_session_rows WHERE patient_id = OLD.id;
+        DELETE FROM family_member_rows WHERE patient_id = OLD.id;
+        DELETE FROM care_settings_rows WHERE patient_id = OLD.id;
+        DELETE FROM observation_rows WHERE patient_id = OLD.id;
+        DELETE FROM alert_rows WHERE patient_id = OLD.id;
+        DELETE FROM patient_assignments WHERE patient_id = OLD.id;
+        DELETE FROM patient_rows WHERE id = OLD.id;
+      END;
+    ''');
+  }
 
   /// Inserts the demo content once. Real users start with an empty database in
   /// live mode; sample mode seeds deliberately so every screen has content.
@@ -284,6 +321,16 @@ LazyDatabase _openConnection() {
 }
 
 /// Helpers used by repositories to keep mapping in one place.
+extension ProfileRowMapper on ProfileRow {
+  UserProfile toModel() => UserProfile(
+    id: id,
+    name: name,
+    age: age,
+    gender: UserGender.fromId(gender),
+    createdAt: createdAt,
+  );
+}
+
 extension PatientRowMapper on PatientRow {
   Patient toModel() => Patient(
     id: id,

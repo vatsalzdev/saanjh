@@ -48,7 +48,7 @@ class SqliteFamilyRepository implements FamilyRepository {
 
   @override
   Future<void> upsertFamilyMember(FamilyMember member) async {
-    await _auth.requireCaregiverWrite(member.patientId);
+    await _auth.requirePatientAccess(member.patientId);
     final bool hasPhoto =
         member.photoStoragePath != null || member.photoAssetPath != null;
     if (hasPhoto && member.consent?.isValid != true) {
@@ -95,6 +95,45 @@ class SqliteFamilyRepository implements FamilyRepository {
   }
 
   @override
+  Future<void> replaceGeneratedFamily(
+    String patientId,
+    List<FamilyMember> members,
+  ) async {
+    await _auth.requirePatientAccess(patientId);
+    await _db.transaction(() async {
+      await (_db.delete(_db.familyMemberRows)..where(
+            (FamilyMemberRows table) =>
+                table.patientId.equals(patientId) &
+                table.id.like('generated_%'),
+          ))
+          .go();
+      for (final FamilyMember member in members) {
+        if (member.patientId != patientId) {
+          throw ArgumentError('Generated family member belongs to another patient.');
+        }
+        await _db
+            .into(_db.familyMemberRows)
+            .insertOnConflictUpdate(
+              FamilyMemberRowsCompanion.insert(
+                id: member.id,
+                patientId: patientId,
+                name: member.name,
+                relationship: member.relationship.id,
+                photoAssetPath: Value<String?>(member.photoAssetPath),
+                photoStoragePath: Value<String?>(member.photoStoragePath),
+                isActive: Value<bool>(member.isActive),
+                consentJson: Value<String?>(
+                  member.consent == null
+                      ? null
+                      : jsonEncode(member.consent!.toJson()),
+                ),
+              ),
+            );
+      }
+    });
+  }
+
+  @override
   Future<int> cleanupOrphanedPhotos() async {
     final rows = await _db.select(_db.familyMemberRows).get();
     final Set<String> referenced = <String>{
@@ -107,7 +146,7 @@ class SqliteFamilyRepository implements FamilyRepository {
 
   @override
   Future<void> deleteFamilyMember(String patientId, String memberId) async {
-    await _auth.requireCaregiverWrite(patientId);
+    await _auth.requirePatientAccess(patientId);
     final FamilyMember? existing = await getFamilyMember(patientId, memberId);
     await (_db.delete(_db.familyMemberRows)..where(
           (FamilyMemberRows table) =>

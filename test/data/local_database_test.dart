@@ -12,7 +12,6 @@ import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/family_member.dart';
 import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/models/observation.dart';
-import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/data/models/photo_consent.dart';
 import 'package:dementia_care/data/models/relationship.dart';
 import 'package:dementia_care/data/models/user_role.dart';
@@ -59,21 +58,14 @@ void main() {
 
   test('seeds once and never duplicates on a second seed', () async {
     await database.seedIfEmpty(sample);
-    final SqlitePatientRepository caregiverRepo = SqlitePatientRepository(database, caregiverAuth);
-    final SqlitePatientRepository doctorRepo = SqlitePatientRepository(database, doctorAuth);
-    expect(await caregiverRepo.getPatientsForCaregiver(sampleCaregiverId), hasLength(2));
-    expect(await doctorRepo.getPatientsForDoctor(sampleDoctorId), hasLength(2));
+    final SqlitePatientRepository repo = SqlitePatientRepository(database, caregiverAuth);
+    expect((await repo.getPatient(samplePatientMeeraId))?.id, samplePatientMeeraId);
+    expect(await database.select(database.patientRows).get(), hasLength(3));
   });
 
-  test('assignment-scoped patient reads', () async {
+  test('patient reads stay scoped to the active actor', () async {
     final SqlitePatientRepository caregiverRepo = SqlitePatientRepository(database, caregiverAuth);
     final SqlitePatientRepository doctorRepo = SqlitePatientRepository(database, doctorAuth);
-    final List<Patient> caregiverPatients = await caregiverRepo
-        .getPatientsForCaregiver(sampleCaregiverId);
-    expect(
-      caregiverPatients.map((Patient p) => p.id),
-      isNot(contains(samplePatientKamlaId)),
-    );
     await expectLater(
       caregiverRepo.getPatient(samplePatientKamlaId),
       throwsA(isA<UnauthorizedDataAccessException>()),

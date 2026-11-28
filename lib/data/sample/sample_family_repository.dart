@@ -30,7 +30,7 @@ class SampleFamilyRepository implements FamilyRepository {
 
   @override
   Future<void> upsertFamilyMember(FamilyMember member) async {
-    await _auth.requireCaregiverWrite(member.patientId);
+    await _auth.requirePatientAccess(member.patientId);
     final bool hasPhoto =
         member.photoStoragePath != null || member.photoAssetPath != null;
     if (hasPhoto && member.consent?.isValid != true) {
@@ -59,6 +59,27 @@ class SampleFamilyRepository implements FamilyRepository {
   }
 
   @override
+  Future<void> replaceGeneratedFamily(
+    String patientId,
+    List<FamilyMember> members,
+  ) async {
+    await _auth.requirePatientAccess(patientId);
+    final List<FamilyMember> existing = _membersByPatient.putIfAbsent(
+      patientId,
+      () => <FamilyMember>[],
+    );
+    existing.removeWhere(
+      (FamilyMember member) => member.id.startsWith('generated_'),
+    );
+    existing.addAll(members.where((FamilyMember member) {
+      if (member.patientId != patientId) {
+        throw ArgumentError('Generated family member belongs to another patient.');
+      }
+      return true;
+    }));
+  }
+
+  @override
   Future<int> cleanupOrphanedPhotos() async {
     final Set<String> referenced = <String>{
       for (final members in _membersByPatient.values)
@@ -71,7 +92,7 @@ class SampleFamilyRepository implements FamilyRepository {
 
   @override
   Future<void> deleteFamilyMember(String patientId, String memberId) async {
-    await _auth.requireCaregiverWrite(patientId);
+    await _auth.requirePatientAccess(patientId);
     final List<FamilyMember> members =
         _membersByPatient[patientId] ?? const <FamilyMember>[];
     FamilyMember? existing;

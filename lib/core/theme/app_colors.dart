@@ -1,76 +1,107 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Semantic colour tokens for Saanjh Care.
-///
-/// People with dementia need high contrast without the glare of pure black or
-/// pure white, low-arousal warm surfaces, and no alarming saturated red. Every
-/// foreground/background pair used for text is >= 4.5:1 (WCAG AA); see
-/// `test/theme/color_contrast_test.dart`.
-///
-/// A few brief values were darkened to reach AA while keeping the same hue:
-/// primary.500 #4E7F8C -> #456F7A, accent.500 #D69A4E -> #8C5A1F,
-/// warning.500 #C47A5E -> #9E5941, danger.500 #B85C4A -> #A54E3D,
-/// success.500 #5E8A5E -> #4C704C, support.sage #7A9471 -> #819B78.
+/// Daybreak palette. Every value comes from design.md; no pure white or black.
 abstract final class AppColors {
-  // Surfaces
-  static const Color bgBase = Color(0xFFFAF6EF);
-  static const Color bgRaised = Color(0xFFFFFFFF);
-  static const Color bgSunken = Color(0xFFF0EADF);
+  // Surfaces and ink
+  static const Color bg = Color(0xFFE8EEF0);
+  static const Color surface = Color(0xFFF7F5EE);
+  static const Color sunk = Color(0xFFD9E2E6);
+  static const Color line = Color(0xFFBFCCD3);
+  static const Color ink = Color(0xFF1E2B3C);
+  static const Color ink2 = Color(0xFF46566A);
 
-  // Text
-  static const Color textPrimary = Color(0xFF2B2620);
-  static const Color textSecondary = Color(0xFF5C554C);
-  static const Color textInverse = Color(0xFFFAF6EF);
+  // Actions
+  static const Color primary = Color(0xFF2F55A4);
+  static const Color primaryEdge = Color(0xFF1E3A75);
+  static const Color onPrimary = Color(0xFFF7F5EE);
+  static const Color secondary = Color(0xFFF3D98B);
+  static const Color secondaryEdge = Color(0xFFCDB05A);
 
-  // Primary / accent
-  static const Color primary500 = Color(0xFF456F7A);
-  static const Color primary600 = Color(0xFF3E6A76);
-  static const Color primary100 = Color(0xFFDCEAEC);
-  static const Color accent500 = Color(0xFF8C5A1F);
-  static const Color accent100 = Color(0xFFF5E7CE);
+  // Meaning
+  static const Color success = Color(0xFF5E9E75);
+  static const Color successEdge = Color(0xFF3F7655);
+  static const Color warning = Color(0xFFE8B84A);
+  static const Color danger = Color(0xFFA85A4A);
+  static const Color dangerEdge = Color(0xFF7B3E31);
 
-  // Support / status
-  static const Color supportSage = Color(0xFF819B78);
-  static const Color supportLavender = Color(0xFFA79BB5);
-  static const Color success500 = Color(0xFF4C704C);
-  static const Color warning500 = Color(0xFF9E5941);
-  static const Color danger500 = Color(0xFFA54E3D);
+  /// Ambient part of the block shadow: rgba(30,43,60,.14) / .12.
+  static const Color ambientShadow = Color(0x241E2B3C);
+  static const Color ambientShadowPressed = Color(0x1F1E2B3C);
 
-  /// One stable colour per game, reused on home, picker and in-game chrome.
-  static const Color gameMemory = primary500;
-  static const Color gameMissing = accent500;
-  static const Color gameSorting = supportSage;
-  static const Color gameWho = supportLavender;
+  // One stable colour per game, with its hard edge.
+  static const Color gameMemory = Color(0xFF9CAAE3);
+  static const Color gameMemoryEdge = Color(0xFF6D7CC0);
+  static const Color gameMissing = Color(0xFFF2D27A);
+  static const Color gameMissingEdge = Color(0xFFCBA640);
+  static const Color gameSorting = Color(0xFF8FCDB2);
+  static const Color gameSortingEdge = Color(0xFF5FA383);
+  static const Color gameWho = Color(0xFFF2AB92);
+  static const Color gameWhoEdge = Color(0xFFC97E63);
+  static const Color gameOddOneOut = Color(0xFFC9A9DE);
+  static const Color gameOddOneOutEdge = Color(0xFF9C7BB5);
 
-  /// Outlines exist only for focus rings and the occasional divider.
-  static const Color focusRing = primary500;
-  static const Color outlineVariant = Color(0xFFD9CFC0);
-  static const Color onSurfaceMuted = textSecondary;
+  static const Color moodHappy = success;
+  static const Color moodOkay = warning;
+  static const Color moodSad = gameMemory;
 
-  /// Chart series stay distinguishable without relying on colour alone.
+  /// The hard bottom edge paired with each game colour.
+  static Color gameEdge(Color color) {
+    if (color == gameMemory) return gameMemoryEdge;
+    if (color == gameMissing) return gameMissingEdge;
+    if (color == gameSorting) return gameSortingEdge;
+    if (color == gameWho) return gameWhoEdge;
+    if (color == gameOddOneOut) return gameOddOneOutEdge;
+    return line;
+  }
+
   static const List<Color> chartSeries = <Color>[
-    primary500,
-    accent500,
-    supportSage,
-    supportLavender,
-    textPrimary,
+    gameMemory,
+    secondary,
+    gameOddOneOut,
+    gameSorting,
+    warning,
   ];
 
-  // ---- Legacy aliases -----------------------------------------------------
-  // Existing widgets still reference the Phase 1 names. Keeping aliases lets
-  // the design system roll out without a risky 219-site rename.
+  // ---- Old names, new Daybreak values -------------------------------------
+  // Kept so call sites migrate one screen at a time without colour drift.
 
-  static const Color brightIvory = bgBase;
-  static const Color white = bgRaised;
-  static const Color deepBerry = textPrimary;
-  static const Color royalPlum = primary500;
-  static const Color blushRose = primary100;
-  static const Color brightLavender = supportLavender;
-  static const Color sunshineChampagne = accent100;
-  static const Color coralPeach = Color(0xFFEBAF9E);
-  static const Color berryRed = danger500;
-  static const Color surfaceLow = bgSunken;
-  static const Color surfaceHigh = accent100;
-  static const Color surfaceHighest = Color(0xFFEFE4D3);
-  static const Color outline = textSecondary;
+  static const Color bgBase = bg;
+  static const Color bgRaised = surface;
+  static const Color bgSunken = sunk;
+  static const Color surfaceHighlight = secondary;
+  static const Color textPrimary = ink;
+  static const Color textSecondary = ink2;
+  static const Color textInverse = onPrimary;
+  static const Color primary500 = primary;
+  static const Color primary600 = primaryEdge;
+  static const Color primary100 = sunk;
+  static const Color accent500 = primary;
+  static const Color accent100 = sunk;
+  static const Color tertiary500 = secondary;
+  static const Color supportSage = success;
+  static const Color successSoft = sunk;
+  static const Color successDeep = successEdge;
+  static const Color supportLavender = gameOddOneOut;
+  static const Color success500 = success;
+  static const Color warning500 = warning;
+  static const Color danger500 = danger;
+  static const Color info500 = primary;
+  static const Color focusRing = warning;
+  static const Color outlineVariant = line;
+  static const Color onSurfaceMuted = ink2;
+  static const Color playfulShadow = line;
+
+  static const Color brightIvory = bg;
+  static const Color white = surface;
+  static const Color deepBerry = ink;
+  static const Color royalPlum = primary;
+  static const Color blushRose = sunk;
+  static const Color brightLavender = gameOddOneOut;
+  static const Color sunshineChampagne = secondary;
+  static const Color coralPeach = gameWho;
+  static const Color berryRed = danger;
+  static const Color surfaceLow = sunk;
+  static const Color surfaceHigh = secondary;
+  static const Color surfaceHighest = line;
+  static const Color outline = ink2;
 }

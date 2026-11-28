@@ -4,14 +4,14 @@ import 'package:dementia_care/data/auth/authorization_provider.dart';
 import 'package:dementia_care/data/local/app_database.dart';
 import 'package:dementia_care/data/local/sqlite_alert_repository.dart';
 import 'package:dementia_care/data/local/sqlite_family_repository.dart';
-import 'package:dementia_care/data/local/sqlite_observation_repository.dart';
 import 'package:dementia_care/data/local/sqlite_patient_repository.dart';
+import 'package:dementia_care/data/local/sqlite_profile_repository.dart';
 import 'package:dementia_care/data/local/sqlite_session_repository.dart';
 import 'package:dementia_care/data/local/sqlite_settings_repository.dart';
 import 'package:dementia_care/data/repositories/alert_repository.dart';
 import 'package:dementia_care/data/repositories/family_repository.dart';
-import 'package:dementia_care/data/repositories/observation_repository.dart';
 import 'package:dementia_care/data/repositories/patient_repository.dart';
+import 'package:dementia_care/data/repositories/profile_repository.dart';
 import 'package:dementia_care/data/repositories/session_repository.dart';
 import 'package:dementia_care/data/repositories/settings_repository.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
@@ -37,6 +37,14 @@ final Provider<DataMode> dataModeProvider = Provider<DataMode>(
 
 final Provider<PhotoFileService> photoFileServiceProvider =
     Provider<PhotoFileService>((Ref ref) => const PhotoFileService());
+
+final Provider<ProfileRepository> profileRepositoryProvider =
+    Provider<ProfileRepository>(
+      (Ref ref) => SqliteProfileRepository(
+        ref.watch(appDatabaseProvider),
+        ref.watch(photoFileServiceProvider),
+      ),
+    );
 
 final Provider<PatientRepository> patientRepositoryProvider =
     Provider<PatientRepository>(
@@ -66,14 +74,6 @@ final Provider<SessionRepository> sessionRepositoryProvider =
 final Provider<SettingsRepository> settingsRepositoryProvider =
     Provider<SettingsRepository>(
       (Ref ref) => SqliteSettingsRepository(
-        ref.watch(appDatabaseProvider),
-        ref.watch(dataAuthorizerProvider),
-      ),
-    );
-
-final Provider<ObservationRepository> observationRepositoryProvider =
-    Provider<ObservationRepository>(
-      (Ref ref) => SqliteObservationRepository(
         ref.watch(appDatabaseProvider),
         ref.watch(dataAuthorizerProvider),
       ),

@@ -5,6 +5,7 @@ import 'package:dementia_care/data/models/care_settings.dart';
 import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/features/games/domain/game_type.dart';
 import 'package:dementia_care/features/games/presentation/memory_recall_screen.dart';
+import 'package:dementia_care/features/games/presentation/odd_one_out_screen.dart';
 import 'package:dementia_care/features/games/presentation/whats_missing_screen.dart';
 import 'package:dementia_care/features/games/presentation/where_does_it_belong_screen.dart';
 import 'package:dementia_care/features/games/presentation/who_is_this_screen.dart';
@@ -87,6 +88,10 @@ class GameLoaderScreen extends ConsumerWidget {
               settings: careSettings,
             ),
             GameType.whereDoesItBelong => WhereDoesItBelongScreen(
+              patientId: value.id,
+              settings: careSettings,
+            ),
+            GameType.oddOneOut => OddOneOutScreen(
               patientId: value.id,
               settings: careSettings,
             ),

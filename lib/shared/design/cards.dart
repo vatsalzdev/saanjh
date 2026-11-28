@@ -3,11 +3,12 @@ import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A soft, borderless surface with one gentle elevation token.
+/// A rounded surface with the chunky offset shadow.
 class BigCard extends StatelessWidget {
   const BigCard({
     required this.child,
-    this.color = AppColors.bgRaised,
+    this.color = AppColors.surface,
+    this.edge,
     this.onTap,
     this.semanticLabel,
     super.key,
@@ -15,6 +16,7 @@ class BigCard extends StatelessWidget {
 
   final Widget child;
   final Color color;
+  final Color? edge;
   final VoidCallback? onTap;
   final String? semanticLabel;
 
@@ -25,7 +27,7 @@ class BigCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
-        boxShadow: const <BoxShadow>[AppMetrics.softElevation],
+        boxShadow: AppMetrics.blockShadow(edge ?? AppColors.line),
       ),
       child: child,
     );
@@ -35,14 +37,14 @@ class BigCard extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        borderRadius: BorderRadius.circular(AppMetrics.largeCardRadius),
         child: card,
       ),
     );
   }
 }
 
-/// one of {teal, amber, sage, lavender}, consistent across all game screens.
+/// One of {red, blue, green, yellow}, consistent across all game screens.
 class GameTile extends StatelessWidget {
   const GameTile({
     required this.title,
@@ -65,35 +67,37 @@ class GameTile extends StatelessWidget {
       button: true,
       label: '$title. $description',
       child: BigCard(
+        edge: AppColors.gameEdge(color),
         onTap: onTap,
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: AppMetrics.s12,
-              height: AppMetrics.s12,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 104),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(AppMetrics.chipRadius),
+                ),
+                child: Icon(icon, size: 38, color: AppColors.ink),
               ),
-              child: Icon(icon, size: 36, color: AppColors.textInverse),
-            ),
-            const SizedBox(width: AppMetrics.s4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(title, style: AppTypography.title),
-                  const SizedBox(height: AppMetrics.s1),
-                  Text(
-                    description,
-                    style: AppTypography.label.copyWith(
-                      color: AppColors.textSecondary,
+              const SizedBox(width: AppMetrics.space2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title, style: AppTypography.title),
+                    const SizedBox(height: AppMetrics.s1),
+                    Text(
+                      description,
+                      style: AppTypography.label.copyWith(color: AppColors.ink2),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

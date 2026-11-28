@@ -14,6 +14,7 @@ String gameTitle(AppLocalizations l10n, GameType gameType) {
     GameType.whoIsThis => l10n.gameWhoIsThisTitle,
     GameType.whatsMissing => l10n.gameWhatsMissingTitle,
     GameType.whereDoesItBelong => l10n.gameWhereDoesItBelongTitle,
+    GameType.oddOneOut => l10n.gameOddOneOutTitle,
   };
 }
 
@@ -23,6 +24,7 @@ String gameShortTitle(AppLocalizations l10n, GameType gameType) {
     GameType.whoIsThis => l10n.gameWhoIsThisShort,
     GameType.whatsMissing => l10n.gameWhatsMissingShort,
     GameType.whereDoesItBelong => l10n.gameWhereDoesItBelongShort,
+    GameType.oddOneOut => l10n.gameOddOneOutShort,
   };
 }
 
@@ -32,6 +34,7 @@ String gameDescription(AppLocalizations l10n, GameType gameType) {
     GameType.whoIsThis => l10n.gameWhoIsThisDescription,
     GameType.whatsMissing => l10n.gameWhatsMissingDescription,
     GameType.whereDoesItBelong => l10n.gameWhereDoesItBelongDescription,
+    GameType.oddOneOut => l10n.gameOddOneOutDescription,
   };
 }
 
@@ -50,6 +53,10 @@ String relationshipName(AppLocalizations l10n, Relationship relationship) {
     Relationship.son => l10n.relationshipSon,
     Relationship.daughter => l10n.relationshipDaughter,
     Relationship.spouse => l10n.relationshipSpouse,
+    Relationship.wife => l10n.relationshipWife,
+    Relationship.husband => l10n.relationshipHusband,
+    Relationship.brother => l10n.relationshipBrother,
+    Relationship.sister => l10n.relationshipSister,
     Relationship.sibling => l10n.relationshipSibling,
     Relationship.grandchild => l10n.relationshipGrandchild,
     Relationship.friend => l10n.relationshipFriend,

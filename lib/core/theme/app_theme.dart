@@ -49,7 +49,7 @@ abstract final class AppTheme {
     final String family = AppTypography.typographyFor(locale);
     const RoundedRectangleBorder buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(
-        Radius.circular(AppMetrics.pillRadius),
+        Radius.circular(AppMetrics.buttonRadius),
       ),
     );
 
@@ -75,7 +75,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          borderRadius: BorderRadius.circular(AppMetrics.largeCardRadius),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -85,8 +85,8 @@ abstract final class AppTheme {
           ),
           padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
             EdgeInsets.symmetric(
-              horizontal: AppMetrics.s8,
-              vertical: AppMetrics.s4,
+              horizontal: AppMetrics.space4,
+              vertical: AppMetrics.space2,
             ),
           ),
           shape: const WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
@@ -160,18 +160,18 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: AppColors.bgSunken,
+        fillColor: AppColors.bgRaised,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppMetrics.s6,
-          vertical: AppMetrics.s4,
+          horizontal: AppMetrics.s4,
+          vertical: AppMetrics.s3,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.line),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.line),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
@@ -210,7 +210,7 @@ abstract final class AppTheme {
         titleTextStyle: AppTypography.heading.copyWith(fontFamily: family),
         contentTextStyle: AppTypography.body.copyWith(fontFamily: family),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          borderRadius: BorderRadius.circular(AppMetrics.largeCardRadius),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -219,7 +219,7 @@ abstract final class AppTheme {
         showDragHandle: true,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppMetrics.pillRadius),
+            top: Radius.circular(AppMetrics.largeCardRadius),
           ),
         ),
       ),
@@ -231,7 +231,7 @@ abstract final class AppTheme {
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppMetrics.inputRadius),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(

@@ -71,6 +71,7 @@ class GamePageScaffold extends StatelessWidget {
         onLeave();
       },
       child: Scaffold(
+        backgroundColor: AppColors.bgBase,
         appBar: AppBar(
           leading: IconButton(
             key: const Key('game-leave'),

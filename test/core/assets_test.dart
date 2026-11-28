@@ -61,37 +61,34 @@ void main() {
       expect(files.whereType<File>().length, greaterThanOrEqualTo(4));
     });
 
-    test('font files are bundled', () {
-      for (final String weight in <String>[
-        'Regular',
-        'Medium',
-        'SemiBold',
-        'Bold',
+    test('Daybreak font files are bundled', () {
+      for (final String file in <String>[
+        'assets/fonts/Baloo2-SemiBold.ttf',
+        'assets/fonts/Baloo2-Bold.ttf',
+        'assets/fonts/Lexend-Regular.ttf',
+        'assets/fonts/Lexend-Medium.ttf',
+        'assets/fonts/Lexend-SemiBold.ttf',
       ]) {
-        expect(
-          File('assets/fonts/NotoSans-$weight.ttf').existsSync(),
-          isTrue,
-          reason: weight,
-        );
+        expect(File(file).existsSync(), isTrue, reason: file);
       }
     });
 
-    test('licence texts are bundled', () {
-      expect(
-        File('assets/licenses/OpenMoji-LICENSE.txt').existsSync(),
-        isTrue,
-      );
-      expect(File('assets/licenses/NotoSans-OFL.txt').existsSync(), isTrue);
+    test('font licence texts are bundled', () {
+      expect(File('assets/fonts/OFL-Baloo2.txt').existsSync(), isTrue);
+      expect(File('assets/fonts/OFL-Lexend.txt').existsSync(), isTrue);
+      expect(File('assets/licenses/OpenMoji-LICENSE.txt').existsSync(), isTrue);
     });
 
     test('every asset referenced in pubspec is on disk', () {
       final String pubspec = File('pubspec.yaml').readAsStringSync();
-      final RegExp assetDir = RegExp(r'^\s+- (assets/[^\s]+)$', multiLine: true);
+      final RegExp assetDir = RegExp(
+        r'^\s+- (assets/[^\s]+)$',
+        multiLine: true,
+      );
       for (final RegExpMatch match in assetDir.allMatches(pubspec)) {
         final String path = match.group(1)!;
         expect(
-          FileSystemEntity.isDirectorySync(path) ||
-              File(path).existsSync(),
+          FileSystemEntity.isDirectorySync(path) || File(path).existsSync(),
           isTrue,
           reason: path,
         );
@@ -104,9 +101,8 @@ void main() {
 
     setUpAll(() {
       arb = jsonDecode(
-            File('lib/l10n/app_en.arb').readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+        File('lib/l10n/app_en.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
     });
 
     test('every placeholder is documented', () {
@@ -115,9 +111,8 @@ void main() {
           continue;
         }
         final String text = entry.value as String;
-        final Iterable<RegExpMatch> placeholders = RegExp(
-          r'\{(\w+)\}',
-        ).allMatches(text);
+        final Iterable<RegExpMatch> placeholders = RegExp(r'\{(\w+)\}')
+            .allMatches(text);
         for (final RegExpMatch placeholder in placeholders) {
           final Map<String, dynamic>? meta =
               arb['@${entry.key}'] as Map<String, dynamic>?;
