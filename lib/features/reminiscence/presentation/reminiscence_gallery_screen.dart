@@ -1,23 +1,29 @@
+import 'dart:io';
+
+import 'package:dementia_care/core/auth/session_controller.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
+import 'package:dementia_care/data/models/reminiscence_image.dart';
+import 'package:dementia_care/features/reminiscence/application/reminiscence_providers.dart';
 import 'package:dementia_care/shared/design/design.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A calm, unscored gallery of familiar scenes. There are no questions,
 /// timers or results here — only a slow, swipeable walk through memory.
-class ReminiscenceGalleryScreen extends StatefulWidget {
+class ReminiscenceGalleryScreen extends ConsumerStatefulWidget {
   const ReminiscenceGalleryScreen({super.key});
 
   @override
-  State<ReminiscenceGalleryScreen> createState() =>
+  ConsumerState<ReminiscenceGalleryScreen> createState() =>
       _ReminiscenceGalleryScreenState();
 }
 
 class _ReminiscenceGalleryScreenState
-    extends State<ReminiscenceGalleryScreen> {
+    extends ConsumerState<ReminiscenceGalleryScreen> {
   final PageController _controller = PageController();
   int _index = 0;
 
@@ -36,12 +42,34 @@ class _ReminiscenceGalleryScreenState
 
   @override
   Widget build(BuildContext context) {
+    final String patientId = ref.watch(sessionControllerProvider).patientId ?? '';
+    final List<ReminiscenceImage> custom =
+        ref
+            .watch(reminiscenceImagesProvider(patientId))
+            .value
+            ?.toList(growable: false) ??
+        const <ReminiscenceImage>[];
+
     final List<String> captions = <String>[
       context.l10n.reminiscenceOldCinema,
       context.l10n.reminiscenceClassicCar,
       context.l10n.reminiscenceGarden,
       context.l10n.reminiscenceFood,
     ];
+    final List<_GalleryPicture> pictures = <_GalleryPicture>[
+      for (int index = 0; index < _assets.length; index += 1)
+        _GalleryPicture(assetPath: _assets[index], caption: captions[index]),
+      for (final ReminiscenceImage image in custom)
+        _GalleryPicture(
+          imagePath: image.imagePath,
+          caption: image.caption.isEmpty
+              ? context.l10n.reminiscencePersonalPicture
+              : image.caption,
+        ),
+    ];
+    final int safeIndex = pictures.isEmpty
+        ? 0
+        : _index.clamp(0, pictures.length - 1);
 
     return AppScaffold(
       title: context.l10n.memoryLaneTitle,
@@ -59,7 +87,7 @@ class _ReminiscenceGalleryScreenState
               key: const Key('reminiscence-page-view'),
               controller: _controller,
               physics: const PageScrollPhysics(),
-              itemCount: _assets.length,
+              itemCount: pictures.length,
               onPageChanged: (int index) => setState(() => _index = index),
               itemBuilder: (BuildContext context, int index) => Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppMetrics.s1),
@@ -82,14 +110,26 @@ class _ReminiscenceGalleryScreenState
                             ),
                             child: Semantics(
                               image: true,
-                              label: captions[index],
-                              child: Image.asset(
-                                _assets[index],
-                                width: double.infinity,
-                                height: double.infinity,
-                                fit: BoxFit.cover,
-                                errorBuilder: imageLoadFallback,
-                              ),
+                              label: pictures[index].caption,
+                              child: pictures[index].assetPath != null
+                                  ? Image.asset(
+                                      pictures[index].assetPath!,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: imageLoadFallback,
+                                    )
+                                  : File(
+                                            pictures[index].imagePath!,
+                                          ).existsSync()
+                                      ? Image.file(
+                                          File(pictures[index].imagePath!),
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: memoryPhotoFallback,
+                                        )
+                                      : const MemoryPhotoPlaceholder(),
                             ),
                           ),
                         ),
@@ -98,7 +138,7 @@ class _ReminiscenceGalleryScreenState
                       Semantics(
                         header: true,
                         child: Text(
-                          captions[index],
+                          pictures[index].caption,
                           style: AppTypography.bodyLarge.copyWith(
                             color: AppColors.ink,
                           ),
@@ -113,23 +153,28 @@ class _ReminiscenceGalleryScreenState
           ),
           const SizedBox(height: AppMetrics.space2),
           Semantics(
-            label: context.l10n.reminiscencePage(_index + 1, _assets.length),
+            label: context.l10n.reminiscencePage(
+              safeIndex + 1,
+              pictures.length,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                for (int index = 0; index < _assets.length; index += 1)
+                for (int index = 0; index < pictures.length; index += 1)
                   Container(
                     key: Key('reminiscence-dot-$index'),
-                    width: index == _index ? 32 : 16,
+                    width: index == safeIndex ? 32 : 16,
                     height: AppMetrics.space1,
                     margin: const EdgeInsets.symmetric(
                       horizontal: AppMetrics.s1,
                     ),
                     decoration: BoxDecoration(
-                      color: index == _index
+                      color: index == safeIndex
                           ? AppColors.primary
                           : AppColors.line,
-                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppMetrics.pillRadius,
+                      ),
                     ),
                   ),
               ],
@@ -140,14 +185,33 @@ class _ReminiscenceGalleryScreenState
             key: const Key('reminiscence-next'),
             label: context.l10n.nextPicture,
             icon: Icons.arrow_forward_rounded,
-            onPressed: () => _controller.animateToPage(
-              (_index + 1) % _assets.length,
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeInOut,
-            ),
+            onPressed: pictures.isEmpty
+                ? null
+                : () => _controller.animateToPage(
+                    (safeIndex + 1) % pictures.length,
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeInOut,
+                  ),
+          ),
+          const SizedBox(height: AppMetrics.s3),
+          SecondaryButton(
+            key: const Key('manage-pictures-button'),
+            label: context.l10n.managePicturesButton,
+            icon: Icons.photo_library_outlined,
+            onPressed: patientId.isEmpty
+                ? null
+                : () => context.go('/reminiscence/edit/$patientId'),
           ),
         ],
       ),
     );
   }
+}
+
+class _GalleryPicture {
+  const _GalleryPicture({this.assetPath, this.imagePath, required this.caption});
+
+  final String? assetPath;
+  final String? imagePath;
+  final String caption;
 }

@@ -16,11 +16,27 @@ class SessionController extends Notifier<AppSession> {
 final sessionControllerProvider =
     NotifierProvider<SessionController, AppSession>(SessionController.new);
 
+/// Caregiver-only gate. Set only after the PIN matches; never persisted.
+final NotifierProvider<AssistantGate, bool> assistantUnlockedProvider =
+    NotifierProvider<AssistantGate, bool>(AssistantGate.new);
+
+class AssistantGate extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  bool get isUnlocked => state;
+
+  void unlock() => state = true;
+}
+
 /// A [Listenable] for GoRouter refresh. GoRouter re-evaluates redirects when
 /// this notifies.
 final routerRefreshProvider = Provider<ChangeNotifier>((Ref ref) {
   final notifier = ValueNotifier<int>(0);
   ref.listen<AppSession>(sessionControllerProvider, (_, _) {
+    notifier.value++;
+  });
+  ref.listen<bool>(assistantUnlockedProvider, (_, _) {
     notifier.value++;
   });
   ref.onDispose(notifier.dispose);

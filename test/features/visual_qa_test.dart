@@ -69,7 +69,7 @@ void main() {
       tester.widget<Text>(title).style?.color,
       AppColors.textPrimary,
     );
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
 
     final PageView pageView = tester.widget<PageView>(
       find.byKey(const Key('reminiscence-page-view')),

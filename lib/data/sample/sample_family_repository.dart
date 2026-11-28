@@ -80,8 +80,11 @@ class SampleFamilyRepository implements FamilyRepository {
   }
 
   @override
-  Future<int> cleanupOrphanedPhotos() async {
+  Future<int> cleanupOrphanedPhotos({
+    Set<String> referencedPaths = const <String>{},
+  }) async {
     final Set<String> referenced = <String>{
+      ...referencedPaths,
       for (final members in _membersByPatient.values)
         for (final member in members)
           if (member.photoStoragePath != null && member.photoStoragePath!.isNotEmpty)

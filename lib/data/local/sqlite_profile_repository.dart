@@ -63,13 +63,22 @@ class SqliteProfileRepository implements ProfileRepository {
                 (FamilyMemberRows table) => table.patientId.equals(profileId),
               ))
             .get();
+    final List<ReminiscenceRow> reminiscenceRows =
+        await (_db.select(_db.reminiscenceRows)
+              ..where(
+                (ReminiscenceRows table) => table.patientId.equals(profileId),
+              ))
+            .get();
     // A SQLite trigger removes sessions, family, settings, observations,
-    // alerts, assignments and the patient row in the same statement.
+    // alerts, memories, assignments and the patient row in the same statement.
     await (_db.delete(
       _db.profileRows,
     )..where((ProfileRows table) => table.id.equals(profileId))).go();
     for (final FamilyMemberRow row in familyRows) {
       await _files.deleteManagedPhoto(row.photoStoragePath);
+    }
+    for (final ReminiscenceRow row in reminiscenceRows) {
+      await _files.deleteManagedPhoto(row.imagePath);
     }
   }
 

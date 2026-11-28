@@ -130,6 +130,19 @@ void main() {
     expect(await referenced.exists(), isTrue);
     expect(await orphan.exists(), isFalse);
   });
+
+  test('family cleanup keeps memory lane pictures', () async {
+    final memory = File('${tempDir.path}/memory.jpg')..writeAsBytesSync([3]);
+    final orphan = File('${tempDir.path}/orphan-memory.jpg')..writeAsBytesSync([4]);
+
+    final deleted = await repo.cleanupOrphanedPhotos(
+      referencedPaths: <String>{memory.path},
+    );
+
+    expect(deleted, 1);
+    expect(await memory.exists(), isTrue);
+    expect(await orphan.exists(), isFalse);
+  });
 }
 
 class _TestPhotoFileService extends PhotoFileService {
@@ -139,5 +152,16 @@ class _TestPhotoFileService extends PhotoFileService {
   Future<bool> isManagedPhotoPath(String? path) async {
     if (path == null) return false;
     return path.startsWith(dir.path);
+  }
+
+  @override
+  Future<int> cleanupOrphanedPhotos(
+    Set<String> referencedPaths, {
+    Directory? directory,
+  }) {
+    return super.cleanupOrphanedPhotos(
+      referencedPaths,
+      directory: directory ?? dir,
+    );
   }
 }

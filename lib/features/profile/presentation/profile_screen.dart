@@ -1,11 +1,13 @@
 import 'package:dementia_care/core/l10n/domain_labels.dart';
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/auth/session_controller.dart';
+import 'package:dementia_care/core/security/pin_dialogs.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_metrics.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
 import 'package:dementia_care/data/models/family_member.dart';
 import 'package:dementia_care/data/models/user_gender.dart';
+import 'package:dementia_care/features/caregiver_ai/application/chat_service.dart';
 import 'package:dementia_care/data/models/user_profile.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
 import 'package:dementia_care/features/family/application/family_providers.dart';
@@ -15,6 +17,7 @@ import 'package:dementia_care/features/profile/presentation/profile_form.dart';
 import 'package:dementia_care/shared/design/design.dart';
 import 'package:dementia_care/shared/widgets/async_value_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -44,6 +47,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ref.invalidate(profileProvider);
     ref.invalidate(familyMembersProvider(profile.id));
     ref.read(sessionControllerProvider.notifier).setPatientId(null);
+  }
+
+  Future<void> _openAssistant() async {
+    final bool? unlocked = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => const _CaregiverPinDialog(),
+    );
+    if (unlocked == true && mounted) {
+      ref.read(assistantUnlockedProvider.notifier).unlock();
+      context.go(caregiverAiPath);
+    }
   }
 
   @override
@@ -149,11 +163,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: AppMetrics.s3),
                   _FamilyList(patientId: profile.id),
+                  const SizedBox(height: AppMetrics.s3),
+                  SecondaryButton(
+                    key: const Key('edit-family-button'),
+                    label: context.l10n.editFamilyButton,
+                    icon: Icons.edit_rounded,
+                    onPressed: () =>
+                        context.go('/family/edit/${profile.id}'),
+                  ),
                   const SizedBox(height: AppMetrics.space4),
                   DestructiveButton(
                     key: const Key('profile-delete-button'),
                     label: context.l10n.profileDeleteButton,
                     onPressed: () => _delete(profile),
+                  ),
+                  const SizedBox(height: AppMetrics.s3),
+                  SecondaryButton(
+                    key: const Key('caregiver-assistant-button'),
+                    label: context.l10n.caregiverAssistantButton,
+                    icon: Icons.smart_toy_outlined,
+                    onPressed: _openAssistant,
                   ),
                 ],
               );
@@ -161,6 +190,78 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CaregiverPinDialog extends StatefulWidget {
+  const _CaregiverPinDialog();
+
+  @override
+  State<_CaregiverPinDialog> createState() => _CaregiverPinDialogState();
+}
+
+class _CaregiverPinDialogState extends State<_CaregiverPinDialog> {
+  static const String _pin = '1234';
+
+  final TextEditingController _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final String entered = _controller.text.trim();
+    if (!RegExp(r'^\d{4}$').hasMatch(entered)) {
+      setState(() => _error = context.l10n.caregiverPinInvalid);
+      return;
+    }
+    if (entered == _pin) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() => _error = context.l10n.caregiverPinMismatch);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.caregiverPinTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(context.l10n.caregiverPinBody),
+          const SizedBox(height: AppMetrics.space2),
+          PinField(
+            key: const Key('caregiver-pin-field'),
+            controller: _controller,
+            label: context.l10n.pinLabel,
+            onSubmitted: (_) => _submit(),
+          ),
+          if (_error != null) ...<Widget>[
+            const SizedBox(height: AppMetrics.s2),
+            Text(
+              _error!,
+              style: AppTypography.label.copyWith(color: AppColors.danger),
+            ),
+          ],
+        ],
+      ),
+      actions: <Widget>[
+        SecondaryButton(
+          label: context.l10n.cancelButton,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        PrimaryButton(
+          key: const Key('caregiver-pin-submit'),
+          label: context.l10n.unlockButton,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }

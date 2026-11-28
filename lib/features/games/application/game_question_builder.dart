@@ -11,6 +11,12 @@ import 'package:dementia_care/features/games/domain/object_category.dart';
 /// Pure, testable question builders. All randomness accepts a [Random] so tests
 /// can run deterministically.
 abstract final class GameQuestionBuilder {
+  /// Custom photos win over bundled placeholders. A missing custom file is
+  /// handled by the image widget's fallback, never by silently showing a
+  /// placeholder for a different person.
+  static String? familyPhotoPath(FamilyMember member) =>
+      member.photoStoragePath ?? member.photoAssetPath;
+
   static List<T> _sample<T>(List<T> items, int count, Random random) {
     final List<T> copy = List<T>.of(items)..shuffle(random);
     return copy.take(count).toList(growable: false);

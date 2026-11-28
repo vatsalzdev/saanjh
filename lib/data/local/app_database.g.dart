@@ -1608,6 +1608,316 @@ class FamilyMemberRowsCompanion extends UpdateCompanion<FamilyMemberRow> {
   }
 }
 
+class $ReminiscenceRowsTable extends ReminiscenceRows
+    with TableInfo<$ReminiscenceRowsTable, ReminiscenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReminiscenceRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _patientIdMeta = const VerificationMeta(
+    'patientId',
+  );
+  @override
+  late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
+    'patient_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _captionMeta = const VerificationMeta(
+    'caption',
+  );
+  @override
+  late final GeneratedColumn<String> caption = GeneratedColumn<String>(
+    'caption',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, patientId, imagePath, caption];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminiscence_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminiscenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('patient_id')) {
+      context.handle(
+        _patientIdMeta,
+        patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_imagePathMeta);
+    }
+    if (data.containsKey('caption')) {
+      context.handle(
+        _captionMeta,
+        caption.isAcceptableOrUnknown(data['caption']!, _captionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_captionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReminiscenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminiscenceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      patientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_id'],
+      )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      )!,
+      caption: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}caption'],
+      )!,
+    );
+  }
+
+  @override
+  $ReminiscenceRowsTable createAlias(String alias) {
+    return $ReminiscenceRowsTable(attachedDatabase, alias);
+  }
+}
+
+class ReminiscenceRow extends DataClass implements Insertable<ReminiscenceRow> {
+  final String id;
+  final String patientId;
+  final String imagePath;
+  final String caption;
+  const ReminiscenceRow({
+    required this.id,
+    required this.patientId,
+    required this.imagePath,
+    required this.caption,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['patient_id'] = Variable<String>(patientId);
+    map['image_path'] = Variable<String>(imagePath);
+    map['caption'] = Variable<String>(caption);
+    return map;
+  }
+
+  ReminiscenceRowsCompanion toCompanion(bool nullToAbsent) {
+    return ReminiscenceRowsCompanion(
+      id: Value(id),
+      patientId: Value(patientId),
+      imagePath: Value(imagePath),
+      caption: Value(caption),
+    );
+  }
+
+  factory ReminiscenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminiscenceRow(
+      id: serializer.fromJson<String>(json['id']),
+      patientId: serializer.fromJson<String>(json['patientId']),
+      imagePath: serializer.fromJson<String>(json['imagePath']),
+      caption: serializer.fromJson<String>(json['caption']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'patientId': serializer.toJson<String>(patientId),
+      'imagePath': serializer.toJson<String>(imagePath),
+      'caption': serializer.toJson<String>(caption),
+    };
+  }
+
+  ReminiscenceRow copyWith({
+    String? id,
+    String? patientId,
+    String? imagePath,
+    String? caption,
+  }) => ReminiscenceRow(
+    id: id ?? this.id,
+    patientId: patientId ?? this.patientId,
+    imagePath: imagePath ?? this.imagePath,
+    caption: caption ?? this.caption,
+  );
+  ReminiscenceRow copyWithCompanion(ReminiscenceRowsCompanion data) {
+    return ReminiscenceRow(
+      id: data.id.present ? data.id.value : this.id,
+      patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      caption: data.caption.present ? data.caption.value : this.caption,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminiscenceRow(')
+          ..write('id: $id, ')
+          ..write('patientId: $patientId, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('caption: $caption')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, patientId, imagePath, caption);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminiscenceRow &&
+          other.id == this.id &&
+          other.patientId == this.patientId &&
+          other.imagePath == this.imagePath &&
+          other.caption == this.caption);
+}
+
+class ReminiscenceRowsCompanion extends UpdateCompanion<ReminiscenceRow> {
+  final Value<String> id;
+  final Value<String> patientId;
+  final Value<String> imagePath;
+  final Value<String> caption;
+  final Value<int> rowid;
+  const ReminiscenceRowsCompanion({
+    this.id = const Value.absent(),
+    this.patientId = const Value.absent(),
+    this.imagePath = const Value.absent(),
+    this.caption = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminiscenceRowsCompanion.insert({
+    required String id,
+    required String patientId,
+    required String imagePath,
+    required String caption,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       patientId = Value(patientId),
+       imagePath = Value(imagePath),
+       caption = Value(caption);
+  static Insertable<ReminiscenceRow> custom({
+    Expression<String>? id,
+    Expression<String>? patientId,
+    Expression<String>? imagePath,
+    Expression<String>? caption,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (patientId != null) 'patient_id': patientId,
+      if (imagePath != null) 'image_path': imagePath,
+      if (caption != null) 'caption': caption,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminiscenceRowsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? patientId,
+    Value<String>? imagePath,
+    Value<String>? caption,
+    Value<int>? rowid,
+  }) {
+    return ReminiscenceRowsCompanion(
+      id: id ?? this.id,
+      patientId: patientId ?? this.patientId,
+      imagePath: imagePath ?? this.imagePath,
+      caption: caption ?? this.caption,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (patientId.present) {
+      map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
+    if (caption.present) {
+      map['caption'] = Variable<String>(caption.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminiscenceRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('patientId: $patientId, ')
+          ..write('imagePath: $imagePath, ')
+          ..write('caption: $caption, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $GameSessionRowsTable extends GameSessionRows
     with TableInfo<$GameSessionRowsTable, GameSessionRow> {
   @override
@@ -3674,6 +3984,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FamilyMemberRowsTable familyMemberRows = $FamilyMemberRowsTable(
     this,
   );
+  late final $ReminiscenceRowsTable reminiscenceRows = $ReminiscenceRowsTable(
+    this,
+  );
   late final $GameSessionRowsTable gameSessionRows = $GameSessionRowsTable(
     this,
   );
@@ -3693,6 +4006,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     patientRows,
     patientAssignments,
     familyMemberRows,
+    reminiscenceRows,
     gameSessionRows,
     careSettingsRows,
     observationRows,
@@ -4609,6 +4923,202 @@ typedef $$FamilyMemberRowsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $FamilyMemberRowsTable, FamilyMemberRow>,
       ),
       FamilyMemberRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ReminiscenceRowsTableCreateCompanionBuilder =
+    ReminiscenceRowsCompanion Function({
+      required String id,
+      required String patientId,
+      required String imagePath,
+      required String caption,
+      Value<int> rowid,
+    });
+typedef $$ReminiscenceRowsTableUpdateCompanionBuilder =
+    ReminiscenceRowsCompanion Function({
+      Value<String> id,
+      Value<String> patientId,
+      Value<String> imagePath,
+      Value<String> caption,
+      Value<int> rowid,
+    });
+
+class $$ReminiscenceRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReminiscenceRowsTable> {
+  $$ReminiscenceRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientId => $composableBuilder(
+    column: $table.patientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReminiscenceRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReminiscenceRowsTable> {
+  $$ReminiscenceRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get patientId => $composableBuilder(
+    column: $table.patientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get caption => $composableBuilder(
+    column: $table.caption,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReminiscenceRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReminiscenceRowsTable> {
+  $$ReminiscenceRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get patientId =>
+      $composableBuilder(column: $table.patientId, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<String> get caption =>
+      $composableBuilder(column: $table.caption, builder: (column) => column);
+}
+
+class $$ReminiscenceRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReminiscenceRowsTable,
+          ReminiscenceRow,
+          $$ReminiscenceRowsTableFilterComposer,
+          $$ReminiscenceRowsTableOrderingComposer,
+          $$ReminiscenceRowsTableAnnotationComposer,
+          $$ReminiscenceRowsTableCreateCompanionBuilder,
+          $$ReminiscenceRowsTableUpdateCompanionBuilder,
+          (
+            ReminiscenceRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ReminiscenceRowsTable,
+              ReminiscenceRow
+            >,
+          ),
+          ReminiscenceRow,
+          PrefetchHooks Function()
+        > {
+  $$ReminiscenceRowsTableTableManager(
+    _$AppDatabase db,
+    $ReminiscenceRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReminiscenceRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReminiscenceRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReminiscenceRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> patientId = const Value.absent(),
+                Value<String> imagePath = const Value.absent(),
+                Value<String> caption = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminiscenceRowsCompanion(
+                id: id,
+                patientId: patientId,
+                imagePath: imagePath,
+                caption: caption,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String patientId,
+                required String imagePath,
+                required String caption,
+                Value<int> rowid = const Value.absent(),
+              }) => ReminiscenceRowsCompanion.insert(
+                id: id,
+                patientId: patientId,
+                imagePath: imagePath,
+                caption: caption,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReminiscenceRowsTable, ReminiscenceRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ReminiscenceRowsTable,
+                    ReminiscenceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReminiscenceRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReminiscenceRowsTable,
+      ReminiscenceRow,
+      $$ReminiscenceRowsTableFilterComposer,
+      $$ReminiscenceRowsTableOrderingComposer,
+      $$ReminiscenceRowsTableAnnotationComposer,
+      $$ReminiscenceRowsTableCreateCompanionBuilder,
+      $$ReminiscenceRowsTableUpdateCompanionBuilder,
+      (
+        ReminiscenceRow,
+        BaseReferences<_$AppDatabase, $ReminiscenceRowsTable, ReminiscenceRow>,
+      ),
+      ReminiscenceRow,
       PrefetchHooks Function()
     >;
 typedef $$GameSessionRowsTableCreateCompanionBuilder =
@@ -5708,6 +6218,8 @@ class $AppDatabaseManager {
       $$PatientAssignmentsTableTableManager(_db, _db.patientAssignments);
   $$FamilyMemberRowsTableTableManager get familyMemberRows =>
       $$FamilyMemberRowsTableTableManager(_db, _db.familyMemberRows);
+  $$ReminiscenceRowsTableTableManager get reminiscenceRows =>
+      $$ReminiscenceRowsTableTableManager(_db, _db.reminiscenceRows);
   $$GameSessionRowsTableTableManager get gameSessionRows =>
       $$GameSessionRowsTableTableManager(_db, _db.gameSessionRows);
   $$CareSettingsRowsTableTableManager get careSettingsRows =>

@@ -111,10 +111,40 @@ void main() {
     );
   });
 
+  test('the report states a twenty point gain in plain language', () {
+    final List<GameSession> sessions = <GameSession>[
+      for (int day = 0; day < 5; day += 1)
+        _session(
+          'recent-$day',
+          today.subtract(Duration(days: day)),
+          correct: 4,
+          total: 5,
+        ),
+      for (int day = 7; day < 12; day += 1)
+        _session(
+          'previous-$day',
+          today.subtract(Duration(days: day)),
+          correct: 3,
+          total: 5,
+        ),
+    ];
+
+    final String summary = encodeExportSummaryCsv(sessions, now: now);
+    expect(summary, contains('+20% improvement in average accuracy'));
+
+    final Map<String, Object?> json =
+        jsonDecode(encodeExportJson(sessions, now: now)) as Map<String, Object?>;
+    final Map<String, Object?> insights =
+        json['clinicalInsights'] as Map<String, Object?>;
+    expect(insights['accuracyChangePercent'], closeTo(20, 0.001));
+    expect(insights['mostPlayedGame'], 'memory_recall');
+    expect(insights['averageSessionMinutes'], closeTo(5, 0.001));
+  });
+
   test('export writes both formats with the session fields intact', () {
     final List<GameSession> sessions = <GameSession>[_session('a', today)];
     final Map<String, Object?> json =
-        jsonDecode(encodeExportJson(sessions)) as Map<String, Object?>;
+        jsonDecode(encodeExportJson(sessions, now: now)) as Map<String, Object?>;
     expect(json['schemaVersion'], 1);
     expect((json['sessions'] as List<Object?>).single, isA<Map<String, Object?>>());
     final Map<String, Object?> aggregates =
@@ -129,13 +159,19 @@ void main() {
     expect(weekly['startDate'], '2026-11-23');
     expect(weekly['endDate'], '2026-11-29');
     expect(weekly['accuracyPercent'], 50);
+    final Map<String, Object?> insights =
+        json['clinicalInsights'] as Map<String, Object?>;
+    expect(insights['accuracyChangeLabel'], isA<String>());
 
     final String csv = encodeExportCsv(sessions);
     expect(csv.split('\n').first, startsWith('sessionId,patientId,gameType'));
     expect(csv, contains('"memory_recall"'));
 
-    final String summary = encodeExportSummaryCsv(sessions);
-    expect(summary.split('\n').first, startsWith('period,startDate,endDate'));
+    final String summary = encodeExportSummaryCsv(sessions, now: now);
+    final List<String> summaryLines = summary.split('\n');
+    expect(summaryLines.first, '"Clinical Insights"');
+    expect(summaryLines[1], contains('Activity data only'));
+    expect(summaryLines[2], startsWith('period,startDate,endDate'));
     expect(summary, contains('"daily","2026-11-28","2026-11-28","1","50"'));
     expect(summary, contains('"weekly","2026-11-23","2026-11-29","1","50"'));
   });

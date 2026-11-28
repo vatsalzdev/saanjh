@@ -598,6 +598,126 @@ abstract class AppLocalizations {
   /// **'Picture {current} of {total}'**
   String reminiscencePage(int current, int total);
 
+  /// No description provided for @managePicturesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage pictures'**
+  String get managePicturesButton;
+
+  /// No description provided for @reminiscenceEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pictures'**
+  String get reminiscenceEditTitle;
+
+  /// No description provided for @reminiscencePersonalPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal picture'**
+  String get reminiscencePersonalPicture;
+
+  /// No description provided for @addReminiscencePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a picture'**
+  String get addReminiscencePicture;
+
+  /// No description provided for @editReminiscencePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit picture'**
+  String get editReminiscencePicture;
+
+  /// No description provided for @reminiscenceCaptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption'**
+  String get reminiscenceCaptionLabel;
+
+  /// No description provided for @reminiscenceCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short note, like \'Our wedding day\''**
+  String get reminiscenceCaptionHint;
+
+  /// No description provided for @reminiscenceCaptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short caption for this picture.'**
+  String get reminiscenceCaptionRequired;
+
+  /// No description provided for @reminiscencePickPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture'**
+  String get reminiscencePickPhoto;
+
+  /// No description provided for @reminiscenceChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get reminiscenceChangePhoto;
+
+  /// No description provided for @reminiscenceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save picture'**
+  String get reminiscenceSave;
+
+  /// No description provided for @deleteReminiscencePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete picture'**
+  String get deleteReminiscencePicture;
+
+  /// No description provided for @deleteReminiscenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this picture?'**
+  String get deleteReminiscenceTitle;
+
+  /// No description provided for @deleteReminiscenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture and its caption will be removed from this device.'**
+  String get deleteReminiscenceBody;
+
+  /// No description provided for @reminiscenceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No personal pictures yet. Add one to start your own Memory Lane.'**
+  String get reminiscenceEmpty;
+
+  /// No description provided for @reminiscenceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture saved.'**
+  String get reminiscenceSaved;
+
+  /// No description provided for @reminiscenceDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture deleted.'**
+  String get reminiscenceDeleted;
+
+  /// No description provided for @reminiscenceSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save this picture. Your album is unchanged.'**
+  String get reminiscenceSaveError;
+
+  /// No description provided for @reminiscenceDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not remove this picture. It is still in your album.'**
+  String get reminiscenceDeleteError;
+
+  /// No description provided for @reminiscencePhotoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture from your gallery.'**
+  String get reminiscencePhotoError;
+
   /// No description provided for @difficultyEasy.
   ///
   /// In en, this message translates to:
@@ -2356,6 +2476,12 @@ abstract class AppLocalizations {
   /// **'Your family'**
   String get profileFamilyTitle;
 
+  /// No description provided for @editFamilyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit family'**
+  String get editFamilyButton;
+
   /// No description provided for @profileGreeting.
   ///
   /// In en, this message translates to:
@@ -2403,6 +2529,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep my profile'**
   String get profileKeep;
+
+  /// No description provided for @caregiverAssistantButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver Assistant'**
+  String get caregiverAssistantButton;
+
+  /// No description provided for @caregiverPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver Assistant'**
+  String get caregiverPinTitle;
+
+  /// No description provided for @caregiverPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 4-digit caregiver PIN to open the assistant.'**
+  String get caregiverPinBody;
+
+  /// No description provided for @caregiverPinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a 4-digit PIN.'**
+  String get caregiverPinInvalid;
+
+  /// No description provided for @caregiverPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN does not match. Please check it and continue.'**
+  String get caregiverPinMismatch;
+
+  /// No description provided for @caregiverChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver Assistant'**
+  String get caregiverChatTitle;
+
+  /// No description provided for @caregiverClearChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat'**
+  String get caregiverClearChat;
+
+  /// No description provided for @caregiverChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a question about care'**
+  String get caregiverChatHint;
+
+  /// No description provided for @caregiverSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get caregiverSend;
+
+  /// No description provided for @caregiverThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get caregiverThinking;
+
+  /// No description provided for @caregiverPrompt1.
+  ///
+  /// In en, this message translates to:
+  /// **'How is my loved one doing this week?'**
+  String get caregiverPrompt1;
+
+  /// No description provided for @caregiverPrompt2.
+  ///
+  /// In en, this message translates to:
+  /// **'What game should I encourage today?'**
+  String get caregiverPrompt2;
+
+  /// No description provided for @caregiverPrompt3.
+  ///
+  /// In en, this message translates to:
+  /// **'They seem sad today. What should we talk about?'**
+  String get caregiverPrompt3;
 }
 
 class _AppLocalizationsDelegate

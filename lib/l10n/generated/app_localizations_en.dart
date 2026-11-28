@@ -318,6 +318,72 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get managePicturesButton => 'Manage pictures';
+
+  @override
+  String get reminiscenceEditTitle => 'Your pictures';
+
+  @override
+  String get reminiscencePersonalPicture => 'Personal picture';
+
+  @override
+  String get addReminiscencePicture => 'Add a picture';
+
+  @override
+  String get editReminiscencePicture => 'Edit picture';
+
+  @override
+  String get reminiscenceCaptionLabel => 'Caption';
+
+  @override
+  String get reminiscenceCaptionHint =>
+      'A short note, like \'Our wedding day\'';
+
+  @override
+  String get reminiscenceCaptionRequired =>
+      'Add a short caption for this picture.';
+
+  @override
+  String get reminiscencePickPhoto => 'Choose a picture';
+
+  @override
+  String get reminiscenceChangePhoto => 'Change picture';
+
+  @override
+  String get reminiscenceSave => 'Save picture';
+
+  @override
+  String get deleteReminiscencePicture => 'Delete picture';
+
+  @override
+  String get deleteReminiscenceTitle => 'Delete this picture?';
+
+  @override
+  String get deleteReminiscenceBody =>
+      'The picture and its caption will be removed from this device.';
+
+  @override
+  String get reminiscenceEmpty =>
+      'No personal pictures yet. Add one to start your own Memory Lane.';
+
+  @override
+  String get reminiscenceSaved => 'Picture saved.';
+
+  @override
+  String get reminiscenceDeleted => 'Picture deleted.';
+
+  @override
+  String get reminiscenceSaveError =>
+      'We could not save this picture. Your album is unchanged.';
+
+  @override
+  String get reminiscenceDeleteError =>
+      'We could not remove this picture. It is still in your album.';
+
+  @override
+  String get reminiscencePhotoError => 'Choose a picture from your gallery.';
+
+  @override
   String get difficultyEasy => 'Easy';
 
   @override
@@ -1297,6 +1363,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileFamilyTitle => 'Your family';
 
   @override
+  String get editFamilyButton => 'Edit family';
+
+  @override
   String profileGreeting(String name) {
     return 'Hello, $name';
   }
@@ -1321,4 +1390,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileKeep => 'Keep my profile';
+
+  @override
+  String get caregiverAssistantButton => 'Caregiver Assistant';
+
+  @override
+  String get caregiverPinTitle => 'Caregiver Assistant';
+
+  @override
+  String get caregiverPinBody =>
+      'Enter the 4-digit caregiver PIN to open the assistant.';
+
+  @override
+  String get caregiverPinInvalid => 'Please enter a 4-digit PIN.';
+
+  @override
+  String get caregiverPinMismatch =>
+      'That PIN does not match. Please check it and continue.';
+
+  @override
+  String get caregiverChatTitle => 'Caregiver Assistant';
+
+  @override
+  String get caregiverClearChat => 'Clear chat';
+
+  @override
+  String get caregiverChatHint => 'Write a question about care';
+
+  @override
+  String get caregiverSend => 'Send';
+
+  @override
+  String get caregiverThinking => 'Thinking…';
+
+  @override
+  String get caregiverPrompt1 => 'How is my loved one doing this week?';
+
+  @override
+  String get caregiverPrompt2 => 'What game should I encourage today?';
+
+  @override
+  String get caregiverPrompt3 =>
+      'They seem sad today. What should we talk about?';
 }

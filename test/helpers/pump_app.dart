@@ -15,14 +15,17 @@ import 'package:dementia_care/data/models/user_profile.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
 import 'package:dementia_care/data/repositories/alert_repository.dart';
 import 'package:dementia_care/data/repositories/family_repository.dart';
+import 'package:dementia_care/data/repositories/reminiscence_repository.dart';
 import 'package:dementia_care/data/repositories/session_repository.dart';
 import 'package:dementia_care/data/sample/sample_alert_repository.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:dementia_care/data/sample/sample_family_repository.dart';
 import 'package:dementia_care/data/sample/sample_patient_repository.dart';
 import 'package:dementia_care/data/sample/sample_profile_repository.dart';
+import 'package:dementia_care/data/sample/sample_reminiscence_repository.dart';
 import 'package:dementia_care/data/sample/sample_session_repository.dart';
 import 'package:dementia_care/data/sample/sample_settings_repository.dart';
+import 'package:dementia_care/features/caregiver_ai/application/chat_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,8 +47,10 @@ Future<void> pumpSaanjhApp(
   SpeechService? speechServiceOverride,
   PhotoPickerService? photoPickerServiceOverride,
   PhotoFileService? photoFileServiceOverride,
+  ChatService? chatServiceOverride,
   AlertRepository Function(Ref ref)? alertRepositoryBuilder,
   FamilyRepository Function(Ref ref)? familyRepositoryBuilder,
+  ReminiscenceRepository Function(Ref ref)? reminiscenceRepositoryBuilder,
   AppSession? initialSession,
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
@@ -120,6 +125,15 @@ Future<void> pumpSaanjhApp(
                 ref.watch(sampleDataAuthorizerProvider),
               ),
         ),
+        reminiscenceRepositoryProvider.overrideWith(
+          (Ref ref) =>
+              reminiscenceRepositoryBuilder?.call(ref) ??
+              SampleReminiscenceRepository(
+                sample,
+                ref.watch(sampleDataAuthorizerProvider),
+                photoFileServiceOverride ?? const PhotoFileService(),
+              ),
+        ),
         settingsRepositoryProvider.overrideWith(
           (Ref ref) => SampleSettingsRepository(
             sample,
@@ -140,6 +154,9 @@ Future<void> pumpSaanjhApp(
         pinServiceProvider.overrideWithValue(pinService),
         photoPickerServiceProvider.overrideWithValue(
           photoPickerServiceOverride ?? _FakePhotoPickerService(),
+        ),
+        chatServiceProvider.overrideWithValue(
+          chatServiceOverride ?? const MockChatService(),
         ),
         musicServiceProvider.overrideWithValue(
           musicServiceOverride ?? _FakeMusicService(),

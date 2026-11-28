@@ -10,6 +10,7 @@ import 'package:dementia_care/core/utils/date_format.dart';
 import 'package:dementia_care/data/models/family_member.dart';
 import 'package:dementia_care/data/models/photo_consent.dart';
 import 'package:dementia_care/data/models/relationship.dart';
+import 'package:dementia_care/data/models/reminiscence_image.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:dementia_care/features/family/application/family_providers.dart';
@@ -98,7 +99,7 @@ class FamilySection extends ConsumerWidget {
     final FamilyMember? saved = await showDialog<FamilyMember>(
       context: context,
       builder: (BuildContext dialogContext) =>
-          _FamilyEditorDialog(patientId: patientId, member: member),
+          FamilyEditorDialog(patientId: patientId, member: member),
     );
     if (saved == null || !context.mounted) {
       return;
@@ -109,7 +110,14 @@ class FamilySection extends ConsumerWidget {
       // A save can commit before old-photo cleanup throws; orphan cleanup keeps
       // the newly saved photo because it is still referenced by the member.
       try {
-        await ref.read(familyRepositoryProvider).cleanupOrphanedPhotos();
+        final List<ReminiscenceImage> memories = await ref
+            .read(reminiscenceRepositoryProvider)
+            .getImages(patientId);
+        await ref.read(familyRepositoryProvider).cleanupOrphanedPhotos(
+          referencedPaths: <String>{
+            for (final ReminiscenceImage image in memories) image.imagePath,
+          },
+        );
       } on Object {
         // Best-effort cleanup; the save error below is what the user needs.
       }
@@ -203,7 +211,7 @@ class _MemberRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _FamilyAvatar(image: image, radius: 26, iconSize: 24),
+          FamilyAvatar(image: image, radius: 26, iconSize: 24),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -291,18 +299,23 @@ class _Tag extends StatelessWidget {
   }
 }
 
-class _FamilyEditorDialog extends ConsumerStatefulWidget {
-  const _FamilyEditorDialog({required this.patientId, this.member});
+class FamilyEditorDialog extends ConsumerStatefulWidget {
+  const FamilyEditorDialog({
+    required this.patientId,
+    this.member,
+    this.autoPickPhoto = false,
+    super.key,
+  });
 
   final String patientId;
   final FamilyMember? member;
+  final bool autoPickPhoto;
 
   @override
-  ConsumerState<_FamilyEditorDialog> createState() =>
-      _FamilyEditorDialogState();
+  ConsumerState<FamilyEditorDialog> createState() => _FamilyEditorDialogState();
 }
 
-class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
+class _FamilyEditorDialogState extends ConsumerState<FamilyEditorDialog> {
   late final TextEditingController _name = TextEditingController(
     text: widget.member?.name ?? '',
   );
@@ -325,6 +338,9 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
   void initState() {
     super.initState();
     _photoFiles = ref.read(photoFileServiceProvider);
+    if (widget.autoPickPhoto) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _pickPhoto());
+    }
   }
 
   @override
@@ -512,7 +528,7 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
               const SizedBox(height: 10),
               Row(
                 children: <Widget>[
-                  _FamilyAvatar(image: image, radius: 34, iconSize: 32),
+                  FamilyAvatar(image: image, radius: 34, iconSize: 32),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Wrap(
@@ -555,6 +571,7 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
                   ),
                 ),
                 CheckboxListTile(
+                  key: const Key('family-consent-patient'),
                   contentPadding: EdgeInsets.zero,
                   value: _patientConfirmed,
                   onChanged: _saving
@@ -568,6 +585,7 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
                   title: Text(l10n.consentPatientCheckbox),
                 ),
                 CheckboxListTile(
+                  key: const Key('family-consent-pictured'),
                   contentPadding: EdgeInsets.zero,
                   value: _picturedConfirmed,
                   onChanged: _saving
@@ -610,11 +628,12 @@ class _FamilyEditorDialogState extends ConsumerState<_FamilyEditorDialog> {
 }
 
 /// A family photo that falls back to a quiet silhouette if its file is gone.
-class _FamilyAvatar extends StatelessWidget {
-  const _FamilyAvatar({
+class FamilyAvatar extends StatelessWidget {
+  const FamilyAvatar({
     required this.image,
     required this.radius,
     required this.iconSize,
+    super.key,
   });
 
   final ImageProvider? image;

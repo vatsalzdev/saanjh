@@ -6,12 +6,14 @@ import 'package:dementia_care/data/local/sqlite_alert_repository.dart';
 import 'package:dementia_care/data/local/sqlite_family_repository.dart';
 import 'package:dementia_care/data/local/sqlite_patient_repository.dart';
 import 'package:dementia_care/data/local/sqlite_profile_repository.dart';
+import 'package:dementia_care/data/local/sqlite_reminiscence_repository.dart';
 import 'package:dementia_care/data/local/sqlite_session_repository.dart';
 import 'package:dementia_care/data/local/sqlite_settings_repository.dart';
 import 'package:dementia_care/data/repositories/alert_repository.dart';
 import 'package:dementia_care/data/repositories/family_repository.dart';
 import 'package:dementia_care/data/repositories/patient_repository.dart';
 import 'package:dementia_care/data/repositories/profile_repository.dart';
+import 'package:dementia_care/data/repositories/reminiscence_repository.dart';
 import 'package:dementia_care/data/repositories/session_repository.dart';
 import 'package:dementia_care/data/repositories/settings_repository.dart';
 import 'package:dementia_care/data/sample/sample_data.dart';
@@ -57,6 +59,15 @@ final Provider<PatientRepository> patientRepositoryProvider =
 final Provider<FamilyRepository> familyRepositoryProvider =
     Provider<FamilyRepository>(
       (Ref ref) => SqliteFamilyRepository(
+        ref.watch(appDatabaseProvider),
+        ref.watch(dataAuthorizerProvider),
+        ref.watch(photoFileServiceProvider),
+      ),
+    );
+
+final Provider<ReminiscenceRepository> reminiscenceRepositoryProvider =
+    Provider<ReminiscenceRepository>(
+      (Ref ref) => SqliteReminiscenceRepository(
         ref.watch(appDatabaseProvider),
         ref.watch(dataAuthorizerProvider),
         ref.watch(photoFileServiceProvider),

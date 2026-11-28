@@ -37,14 +37,17 @@ Future<void> main() async {
     preferences,
   );
 
-  // Best-effort startup cleanup for orphaned managed family photos.
-  // Runs only on app-owned files referenced by no family member row.
+  // Best-effort startup cleanup for orphaned managed photos.
+  // Runs only on app-owned files referenced by no family or memory row.
   try {
     final rows = await database.select(database.familyMemberRows).get();
+    final memories = await database.select(database.reminiscenceRows).get();
     final referenced = <String>{
       for (final row in rows)
         if (row.photoStoragePath != null && row.photoStoragePath!.isNotEmpty)
           row.photoStoragePath!,
+      for (final row in memories)
+        if (row.imagePath.isNotEmpty) row.imagePath,
     };
     await const PhotoFileService().cleanupOrphanedPhotos(referenced);
   } catch (_) {

@@ -31,6 +31,9 @@ dependencies:
   path_provider: ^2.1.5
   path: ^1.9.1
 
+  # Caregiver assistant API.
+  http: ^1.6.0
+
   # Charts, audio, speech, photos and PIN storage.
   fl_chart: ^1.1.1
   just_audio: ^0.10.5

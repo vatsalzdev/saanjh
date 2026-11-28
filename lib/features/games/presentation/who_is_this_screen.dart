@@ -263,7 +263,7 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
               child: Semantics(
                 image: true,
                 label: context.l10n.familyPhotoLabel,
-                child: _FamilyPhoto(member: currentRound.target, size: 220),
+                child: FamilyPhoto(member: currentRound.target, size: 220),
               ),
             ),
             if (_round?.resolved ?? false) ...<Widget>[
@@ -337,8 +337,8 @@ class _WhoIsThisGameState extends ConsumerState<WhoIsThisGame> {
   }
 }
 
-class _FamilyPhoto extends StatelessWidget {
-  const _FamilyPhoto({required this.member, required this.size});
+class FamilyPhoto extends StatelessWidget {
+  const FamilyPhoto({required this.member, required this.size, super.key});
 
   final FamilyMember member;
   final double size;
@@ -346,19 +346,11 @@ class _FamilyPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? storagePath = member.photoStoragePath;
-    final String? assetPath = member.photoAssetPath;
-    final String? requestedPath = storagePath ?? assetPath;
-    Widget placeholder(BuildContext context, Object error, StackTrace? stack) {
-      return const ExcludeSemantics(
-        child: Icon(
-          Icons.person_outline_rounded,
-          size: 72,
-          color: AppColors.textSecondary,
-        ),
-      );
-    }
+    final String? requestedPath = GameQuestionBuilder.familyPhotoPath(member);
+    Widget placeholder(BuildContext context, Object error, StackTrace? stack) =>
+        const FamilyPhotoPlaceholder();
 
-    Widget photo = placeholder(context, '', null);
+    Widget photo = const FamilyPhotoPlaceholder();
     if (requestedPath != null) {
       photo = storagePath != null
           ? Image.file(
@@ -369,7 +361,7 @@ class _FamilyPhoto extends StatelessWidget {
               errorBuilder: placeholder,
             )
           : Image.asset(
-              assetPath!,
+              requestedPath,
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
@@ -387,6 +379,22 @@ class _FamilyPhoto extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ClipOval(child: photo),
+    );
+  }
+}
+
+/// Quiet silhouette used while a photo loads and whenever its file is gone.
+class FamilyPhotoPlaceholder extends StatelessWidget {
+  const FamilyPhotoPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const ExcludeSemantics(
+      child: Icon(
+        Icons.person_outline_rounded,
+        size: 72,
+        color: AppColors.textSecondary,
+      ),
     );
   }
 }

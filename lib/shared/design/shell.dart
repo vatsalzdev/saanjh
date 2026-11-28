@@ -18,6 +18,7 @@ class AppScaffold extends StatelessWidget {
     this.showBackButton = false,
     this.showProfileAction = true,
     this.onBack,
+    this.scrollable = true,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class AppScaffold extends StatelessWidget {
   final bool showBackButton;
   final bool showProfileAction;
   final VoidCallback? onBack;
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +44,15 @@ class AppScaffold extends StatelessWidget {
         onBack: onBack,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: AppMetrics.screenPadding,
-          child: body,
-        ),
+        child: scrollable
+            ? SingleChildScrollView(
+                padding: AppMetrics.screenPadding,
+                child: body,
+              )
+            : Padding(
+                padding: AppMetrics.screenPadding,
+                child: SizedBox.expand(child: body),
+              ),
       ),
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar ??
@@ -87,13 +94,42 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       automaticallyImplyLeading: automaticallyImplyLeading,
       leading: automaticallyImplyLeading
-          ? IconButton(
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: AppColors.textPrimary,
+          ? Semantics(
+              button: true,
+              label: context.l10n.backButton,
+              child: Container(
+                key: const Key('app-back-button'),
+                width: AppMetrics.minTouchTarget,
+                height: AppMetrics.minTouchTarget,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: AppColors.ambientShadow,
+                      offset: const Offset(0, 2),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 22,
+                    color: AppColors.ink,
+                  ),
+                  tooltip: context.l10n.backButton,
+                  padding: EdgeInsets.zero,
+                  onPressed: onBack ?? () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/');
+                    }
+                  },
+                ),
               ),
-              tooltip: title,
-              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             )
           : null,
       actions: <Widget>[

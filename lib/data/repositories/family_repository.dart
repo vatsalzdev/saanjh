@@ -19,5 +19,8 @@ abstract interface class FamilyRepository {
   Future<FamilyMember?> getFamilyMember(String patientId, String memberId);
 
   /// Deletes app-managed family photo files that are no longer referenced.
-  Future<int> cleanupOrphanedPhotos();
+  /// [referencedPaths] keeps Memory Lane photos out of this sweep.
+  Future<int> cleanupOrphanedPhotos({
+    Set<String> referencedPaths = const <String>{},
+  });
 }

@@ -1,8 +1,10 @@
 import 'package:dementia_care/core/l10n/l10n_ext.dart';
 import 'package:dementia_care/core/theme/app_typography.dart';
+import 'package:dementia_care/data/sample/sample_data.dart';
 import 'package:dementia_care/features/games/presentation/widgets/game_choice_card.dart';
 import 'package:dementia_care/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,6 +33,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byType(GameChoiceCard), findsWidgets);
+    });
+
+    testWidgets('picture editor lays out at ${scale}x text scale', (
+      WidgetTester tester,
+    ) async {
+      await pumpSaanjhApp(tester, textScale: scale);
+      GoRouter.of(
+        tester.element(find.byType(Scaffold).first),
+      ).go('/reminiscence/edit/$samplePatientMeeraId');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('reminiscence-add-picture')),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('reminiscence-edit-screen')), findsOneWidget);
+      expect(find.byKey(const Key('reminiscence-add-picture')), findsOneWidget);
+    });
+
+    testWidgets('Memory Lane keeps its actions at ${scale}x text scale', (
+      WidgetTester tester,
+    ) async {
+      await pumpSaanjhApp(tester, textScale: scale);
+      await tester.tap(find.byKey(const Key('nav-memories')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('manage-pictures-button')),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const Key('manage-pictures-button')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('reminiscence-next')), findsOneWidget);
     });
   }
 

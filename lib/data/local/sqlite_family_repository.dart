@@ -134,9 +134,12 @@ class SqliteFamilyRepository implements FamilyRepository {
   }
 
   @override
-  Future<int> cleanupOrphanedPhotos() async {
+  Future<int> cleanupOrphanedPhotos({
+    Set<String> referencedPaths = const <String>{},
+  }) async {
     final rows = await _db.select(_db.familyMemberRows).get();
     final Set<String> referenced = <String>{
+      ...referencedPaths,
       for (final row in rows)
         if (row.photoStoragePath != null && row.photoStoragePath!.isNotEmpty)
           row.photoStoragePath!,

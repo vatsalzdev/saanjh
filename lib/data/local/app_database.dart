@@ -8,6 +8,7 @@ import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/models/observation.dart';
 import 'package:dementia_care/data/models/patient.dart';
 import 'package:dementia_care/data/models/photo_consent.dart';
+import 'package:dementia_care/data/models/reminiscence_image.dart';
 import 'package:dementia_care/data/models/relationship.dart';
 import 'package:dementia_care/data/models/user_gender.dart';
 import 'package:dementia_care/data/models/user_profile.dart';
@@ -65,6 +66,16 @@ class FamilyMemberRows extends Table {
   TextColumn get photoStoragePath => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   TextColumn get consentJson => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
+class ReminiscenceRows extends Table {
+  TextColumn get id => text()();
+  TextColumn get patientId => text()();
+  TextColumn get imagePath => text()();
+  TextColumn get caption => text()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
@@ -131,6 +142,7 @@ class AlertRows extends Table {
     PatientRows,
     PatientAssignments,
     FamilyMemberRows,
+    ReminiscenceRows,
     GameSessionRows,
     CareSettingsRows,
     ObservationRows,
@@ -146,7 +158,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -162,6 +174,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3 && to >= 3) {
         await migrator.createTable(profileRows);
+        await _createCascadeTriggers();
+      }
+      if (from < 4 && to >= 4) {
+        await migrator.createTable(reminiscenceRows);
+        await customStatement('DROP TRIGGER IF EXISTS profile_cascade_delete');
         await _createCascadeTriggers();
       }
     },
@@ -181,6 +198,7 @@ class AppDatabase extends _$AppDatabase {
         DELETE FROM care_settings_rows WHERE patient_id = OLD.id;
         DELETE FROM observation_rows WHERE patient_id = OLD.id;
         DELETE FROM alert_rows WHERE patient_id = OLD.id;
+        DELETE FROM reminiscence_rows WHERE patient_id = OLD.id;
         DELETE FROM patient_assignments WHERE patient_id = OLD.id;
         DELETE FROM patient_rows WHERE id = OLD.id;
       END;
@@ -360,6 +378,15 @@ extension FamilyMemberRowMapper on FamilyMemberRow {
           : null,
     );
   }
+}
+
+extension ReminiscenceRowMapper on ReminiscenceRow {
+  ReminiscenceImage toModel() => ReminiscenceImage(
+    id: id,
+    patientId: patientId,
+    imagePath: imagePath,
+    caption: caption,
+  );
 }
 
 extension GameSessionRowMapper on GameSessionRow {

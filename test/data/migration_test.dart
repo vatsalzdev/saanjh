@@ -5,10 +5,10 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('a fresh database opens at v3 with the profile table', () async {
+  test('a fresh database opens at v4 with the profile table', () async {
     final AppDatabase database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
-    expect(database.schemaVersion, 3);
+    expect(database.schemaVersion, 4);
     final List<QueryRow> tables = await database
         .customSelect(
           'SELECT name FROM sqlite_master WHERE type = ?',
@@ -23,7 +23,11 @@ void main() {
       tables.map((QueryRow row) => row.data['name']),
       contains('game_session_rows'),
     );
-    expect(tables.length, greaterThanOrEqualTo(8));
+    expect(
+      tables.map((QueryRow row) => row.data['name']),
+      contains('reminiscence_rows'),
+    );
+    expect(tables.length, greaterThanOrEqualTo(9));
   });
 
   test('upgrade and downgrade hooks are installed', () async {
@@ -51,14 +55,39 @@ void main() {
           ),
         );
 
+    await database.batch((Batch batch) {
+      batch.insert(
+        database.reminiscenceRows,
+        ReminiscenceRowsCompanion.insert(
+          id: 'memory_meera',
+          patientId: samplePatientMeeraId,
+          imagePath: '/photos/meera.jpg',
+          caption: 'Meera in the garden',
+        ),
+      );
+      batch.insert(
+        database.reminiscenceRows,
+        ReminiscenceRowsCompanion.insert(
+          id: 'memory_ravi',
+          patientId: samplePatientRaviId,
+          imagePath: '/photos/ravi.jpg',
+          caption: 'Ravi at the fair',
+        ),
+      );
+    });
+
     await (database.delete(database.profileRows)
           ..where((ProfileRows table) => table.id.equals(samplePatientMeeraId)))
         .go();
 
-    Future<int> owned(String table, String column) async {
+    Future<int> owned(
+      String table,
+      String column, [
+      String patientId = samplePatientMeeraId,
+    ]) async {
       final QueryRow row = await database.customSelect(
         'SELECT COUNT(*) AS count FROM $table WHERE $column = ?',
-        variables: <Variable<Object>>[Variable<String>(samplePatientMeeraId)],
+        variables: <Variable<Object>>[Variable<String>(patientId)],
       ).getSingle();
       return row.data['count'] as int;
     }
@@ -70,9 +99,14 @@ void main() {
     expect(await owned('care_settings_rows', 'patient_id'), 0);
     expect(await owned('observation_rows', 'patient_id'), 0);
     expect(await owned('alert_rows', 'patient_id'), 0);
+    expect(await owned('reminiscence_rows', 'patient_id'), 0);
     expect(await owned('patient_assignments', 'patient_id'), 0);
 
     // Other patients' rows are untouched.
+    expect(
+      await owned('reminiscence_rows', 'patient_id', samplePatientRaviId),
+      1,
+    );
     expect(await database.select(database.patientRows).get(), hasLength(2));
   });
 }

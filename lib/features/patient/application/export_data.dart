@@ -4,25 +4,30 @@ import 'dart:io';
 import 'package:dementia_care/data/models/game_session.dart';
 import 'package:dementia_care/data/providers/repository_providers.dart';
 import 'package:dementia_care/data/repositories/session_repository.dart';
+import 'package:dementia_care/features/patient/application/insights_engine.dart';
 import 'package:dementia_care/features/patient/domain/progress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-String encodeExportJson(List<GameSession> sessions) => jsonEncode(<String, Object>{
-      'schemaVersion': 1,
-      'sessions': sessions
-          .map((GameSession session) => session.toJson())
+String encodeExportJson(List<GameSession> sessions, {DateTime? now}) {
+  final PatientInsights insights = InsightsEngine.analyze(sessions, now: now);
+  return jsonEncode(<String, Object>{
+    'schemaVersion': 1,
+    'sessions': sessions
+        .map((GameSession session) => session.toJson())
+        .toList(growable: false),
+    'aggregates': <String, Object>{
+      'daily': buildDailyAggregates(sessions)
+          .map((DailyProgress day) => day.toJson())
           .toList(growable: false),
-      'aggregates': <String, Object>{
-        'daily': buildDailyAggregates(sessions)
-            .map((DailyProgress day) => day.toJson())
-            .toList(growable: false),
-        'weekly': buildWeeklyAggregates(sessions)
-            .map((WeeklyProgress week) => week.toJson())
-            .toList(growable: false),
-      },
-    });
+      'weekly': buildWeeklyAggregates(sessions)
+          .map((WeeklyProgress week) => week.toJson())
+          .toList(growable: false),
+    },
+    'clinicalInsights': insights.toJson(),
+  });
+}
 
 String _csvCell(Object? value) {
   final String text = value?.toString() ?? '';
@@ -54,9 +59,12 @@ String encodeExportCsv(List<GameSession> sessions) {
   return buffer.toString();
 }
 
-String encodeExportSummaryCsv(List<GameSession> sessions) {
-  final StringBuffer buffer =
-      StringBuffer('period,startDate,endDate,sessions,accuracyPercent\n');
+String encodeExportSummaryCsv(List<GameSession> sessions, {DateTime? now}) {
+  final PatientInsights insights = InsightsEngine.analyze(sessions, now: now);
+  final StringBuffer buffer = StringBuffer()
+    ..writeln(_csvCell('Clinical Insights'))
+    ..writeln(_csvCell(insights.summary))
+    ..write('period,startDate,endDate,sessions,accuracyPercent\n');
   for (final DailyProgress day in buildDailyAggregates(sessions)) {
     final Map<String, Object?> json = day.toJson();
     final List<Object?> row = <Object?>[
